@@ -11,6 +11,7 @@
     --bg:#0A0D14;
     --bg-alt:#0E121C;
     --panel:#10151F;
+    --panel-2:#141B29;
     --border:rgba(255,255,255,0.08);
     --border-strong:rgba(255,255,255,0.16);
     --text:#E9EDF5;
@@ -46,10 +47,16 @@
     z-index:0;
     mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
   }
+  /* subtle grain */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
   a{color:inherit; text-decoration:none;}
   img{max-width:100%; display:block;}
   .wrap{max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
   ::selection{background:var(--accent); color:#fff;}
+  svg.ic{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
 
   .eyebrow{
     display:inline-flex; align-items:center; gap:8px;
@@ -78,16 +85,22 @@
   .logo{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:700; font-size:18px; color:#fff;}
   .logo-mark{width:26px; height:26px; border:1.5px solid var(--accent); border-radius:6px; position:relative; flex-shrink:0;}
   .logo-mark::after{content:""; position:absolute; inset:5px; border:1.5px solid var(--signal); border-radius:2px;}
-  .nav-links{display:flex; gap:34px; font-size:14px; color:var(--muted);}
+  .nav-links{display:flex; gap:30px; font-size:14px; color:var(--muted);}
+  .nav-links a{position:relative; padding:4px 0; transition:.2s;}
   .nav-links a:hover{color:#fff;}
+  .nav-links a.active{color:#fff;}
+  .nav-links a.active::after{content:""; position:absolute; left:0; right:0; bottom:-3px; height:1.5px; background:var(--accent);}
   .nav-cta{
     font-family:var(--mono); font-size:12.5px; letter-spacing:.04em;
     border:1px solid var(--border-strong); padding:9px 18px; border-radius:8px;
-    color:#fff; transition:.2s;
+    color:#fff; transition:.2s; white-space:nowrap;
   }
   .nav-cta:hover{border-color:var(--accent); background:var(--accent-soft);}
   .nav-toggle{display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none;}
-  .nav-toggle span{width:22px; height:2px; background:#fff;}
+  .nav-toggle span{width:22px; height:2px; background:#fff; transition:.2s;}
+  .mobile-panel{display:none; flex-direction:column; gap:2px; padding:8px 32px 18px; border-top:1px solid var(--border);}
+  .mobile-panel a{padding:12px 0; font-size:14.5px; color:var(--muted); border-bottom:1px solid var(--border);}
+  .mobile-panel.open{display:flex;}
 
   /* HERO */
   .hero{padding:190px 0 120px; overflow:hidden;}
@@ -99,12 +112,13 @@
   .btn{
     font-family:var(--mono); font-size:13px; letter-spacing:.04em;
     padding:13px 24px; border-radius:9px; display:inline-flex; align-items:center; gap:8px;
-    transition:.2s ease;
+    transition:.2s ease; cursor:pointer; border:none;
   }
   .btn-primary{background:var(--accent); color:#fff; border:1px solid var(--accent);}
   .btn-primary:hover{background:#5069ff; transform:translateY(-1px);}
-  .btn-ghost{border:1px solid var(--border-strong); color:var(--text);}
+  .btn-ghost{border:1px solid var(--border-strong); color:var(--text); background:transparent;}
   .btn-ghost:hover{border-color:var(--accent);}
+  .btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
 
   .hero-stats{display:flex; gap:36px; margin-top:52px; flex-wrap:wrap;}
   .hero-stat b{display:block; font-family:var(--disp); font-size:26px; color:#fff;}
@@ -153,15 +167,46 @@
   .problem-card .num{font-family:var(--mono); color:var(--muted-dim); font-size:12px;}
   .problem-card h3{font-size:17px; margin:16px 0 10px; color:#fff;}
   .problem-card p{color:var(--muted); font-size:14px;}
-  .problem-card .icon{width:38px; height:38px; border-radius:9px; background:rgba(255,75,92,0.1); border:1px solid rgba(255,75,92,0.25); display:flex; align-items:center; justify-content:center; color:var(--alert); font-size:16px; margin-bottom:10px;}
+  .problem-card .icon{width:38px; height:38px; border-radius:9px; background:rgba(255,75,92,0.1); border:1px solid rgba(255,75,92,0.25); display:flex; align-items:center; justify-content:center; color:var(--alert); margin-bottom:10px;}
 
   /* FEATURES */
   .feat-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
   .feat-card{background:var(--panel); padding:30px 22px; transition:.2s;}
-  .feat-card:hover{background:#141B29;}
-  .feat-card .icon{width:36px; height:36px; border-radius:9px; background:var(--accent-soft); border:1px solid rgba(61,90,254,0.3); display:flex; align-items:center; justify-content:center; color:var(--accent); margin-bottom:16px; font-size:16px;}
+  .feat-card:hover{background:var(--panel-2);}
+  .feat-card .icon{width:36px; height:36px; border-radius:9px; background:var(--accent-soft); border:1px solid rgba(61,90,254,0.3); display:flex; align-items:center; justify-content:center; color:var(--accent); margin-bottom:16px;}
   .feat-card h3{font-size:15.5px; margin-bottom:8px; color:#fff;}
   .feat-card p{font-size:13.2px; color:var(--muted);}
+
+  /* LIVE DEMO */
+  .demo-shell{border:1px solid var(--border-strong); border-radius:18px; overflow:hidden; background:var(--panel);}
+  .demo-toolbar{display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px;}
+  .demo-title{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12.5px; color:var(--muted); letter-spacing:.04em;}
+  .status-pill{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11.5px; padding:6px 12px; border-radius:100px; border:1px solid var(--border-strong);}
+  .status-pill .sw{width:7px; height:7px; border-radius:50%; background:var(--muted-dim);}
+  .status-pill.clear{color:var(--signal); border-color:rgba(0,224,164,0.35); background:rgba(0,224,164,0.08);}
+  .status-pill.clear .sw{background:var(--signal); box-shadow:0 0 8px var(--signal);}
+  .status-pill.alert{color:var(--alert); border-color:rgba(255,75,92,0.4); background:rgba(255,75,92,0.1);}
+  .status-pill.alert .sw{background:var(--alert); box-shadow:0 0 8px var(--alert); animation:blink .5s infinite;}
+  .demo-body{display:grid; grid-template-columns:1.4fr 1fr;}
+  .demo-stage-wrap{position:relative; background:#04060A; border-right:1px solid var(--border); aspect-ratio:16/10;}
+  #demoCanvas{width:100%; height:100%; display:block; cursor:crosshair;}
+  .demo-hint{position:absolute; top:12px; left:12px; font-family:var(--mono); font-size:10.5px; color:rgba(255,255,255,0.55); background:rgba(0,0,0,0.4); padding:5px 9px; border-radius:6px; pointer-events:none;}
+  .demo-controls{padding:22px; display:flex; flex-direction:column; gap:16px;}
+  .ctrl-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn-sm{font-family:var(--mono); font-size:11.5px; padding:9px 14px; border-radius:7px; border:1px solid var(--border-strong); background:transparent; color:var(--text); cursor:pointer; transition:.15s;}
+  .btn-sm:hover{border-color:var(--accent); color:#fff;}
+  .btn-sm.active{background:var(--accent-soft); border-color:var(--accent); color:#fff;}
+  .stat-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .stat-box{border:1px solid var(--border); border-radius:9px; padding:12px 14px; background:var(--bg-alt);}
+  .stat-box b{display:block; font-family:var(--disp); font-size:20px; color:#fff;}
+  .stat-box span{font-family:var(--mono); font-size:10px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:.06em;}
+  .slider-row label{font-family:var(--mono); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; display:flex; justify-content:space-between; margin-bottom:6px;}
+  input[type=range]{width:100%; accent-color:var(--accent);}
+  .log-panel{border-top:1px solid var(--border); max-height:210px; overflow-y:auto;}
+  .log-row{display:grid; grid-template-columns:70px 1fr 90px; gap:10px; padding:10px 22px; border-bottom:1px solid var(--border); align-items:center; font-family:var(--mono); font-size:11.5px;}
+  .log-row.head{color:var(--muted-dim); text-transform:uppercase; letter-spacing:.06em; font-size:10px;}
+  .log-row .sev{color:var(--alert);}
+  .log-empty{padding:22px; text-align:center; color:var(--muted-dim); font-family:var(--mono); font-size:12px;}
 
   /* PIPELINE */
   .pipeline{display:flex; gap:0; overflow-x:auto; padding-bottom:12px; margin-top:10px;}
@@ -194,7 +239,7 @@
   tbody td{padding:16px 18px; border-top:1px solid var(--border); font-size:13.6px; color:var(--muted); background:var(--panel);}
   tbody td:first-child{color:#fff; font-weight:500;}
 
-  /* ROADMAP radar-ish list */
+  /* ROADMAP */
   .roadmap-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
   .road-card{border:1px solid var(--border); border-radius:12px; padding:24px 18px; background:var(--panel); position:relative;}
   .road-card .tag{font-family:var(--mono); font-size:10px; color:var(--amber); text-transform:uppercase; letter-spacing:.08em;}
@@ -232,6 +277,8 @@
     .phase-track::before{display:none;}
     .why-wrap{grid-template-columns:1fr;}
     .cta-panel{grid-template-columns:1fr; padding:40px 26px;}
+    .demo-body{grid-template-columns:1fr;}
+    .demo-stage-wrap{border-right:none; border-bottom:1px solid var(--border);}
     .nav-links, .nav-cta{display:none;}
     .nav-toggle{display:flex;}
     table{font-size:12px;}
@@ -241,6 +288,7 @@
     section{padding:70px 0;}
     .wrap{padding:0 20px;}
     .cta-panel{padding:32px 20px;}
+    .log-row{grid-template-columns:56px 1fr 70px; padding:10px 14px;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
@@ -252,17 +300,27 @@
 <header>
   <nav>
     <div class="logo"><span class="logo-mark"></span>SentinelAI</div>
-    <div class="nav-links">
+    <div class="nav-links" id="navLinks">
       <a href="#problem">Problem</a>
       <a href="#features">Platform</a>
+      <a href="#demo">Live demo</a>
       <a href="#architecture">Architecture</a>
       <a href="#stack">Stack</a>
       <a href="#roadmap">Roadmap</a>
       <a href="#team">Team</a>
     </div>
-    <a href="#team" class="nav-cta">Get in touch →</a>
-    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')"><span></span><span></span><span></span></button>
+    <a href="#demo" class="nav-cta">Run live demo →</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </nav>
+  <div class="mobile-panel" id="mobilePanel">
+    <a href="#problem">Problem</a>
+    <a href="#features">Platform</a>
+    <a href="#demo">Live demo</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#stack">Stack</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#team">Team</a>
+  </div>
 </header>
 
 <main>
@@ -274,7 +332,7 @@
         <h1>Surveillance that <span class="hl">never blinks.</span></h1>
         <p class="lede">SentinelAI turns any existing CCTV feed into a real-time intrusion detection system — spotting unauthorized presence in restricted zones and alerting your team before damage is done.</p>
         <div class="hero-actions">
-          <a href="#features" class="btn btn-primary">Explore the platform →</a>
+          <a href="#demo" class="btn btn-primary">Run the live demo →</a>
           <a href="#architecture" class="btn btn-ghost">See how it works</a>
         </div>
         <div class="hero-stats">
@@ -319,25 +377,25 @@
     <div class="problem-grid">
       <div class="problem-card">
         <div class="num">01</div>
-        <div class="icon">◐</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><path d="M6 9c-.6.8-1 1.8-1 3M18 9c.6.8 1 1.8 1 3"/></svg></div>
         <h3>Monitoring fatigue</h3>
         <p>Security personnel cannot monitor dozens of feeds 24/7 without losing focus.</p>
       </div>
       <div class="problem-card">
         <div class="num">02</div>
-        <div class="icon">△</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></div>
         <h3>Missed events</h3>
         <p>Critical intrusions often occur in the split seconds when a guard is distracted.</p>
       </div>
       <div class="problem-card">
         <div class="num">03</div>
-        <div class="icon">▤</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 4v5"/><path d="M15 13.5 17 15l-2 1.5"/></svg></div>
         <h3>Slow retrieval</h3>
         <p>Manual footage review takes hours, often starting only after the damage is done.</p>
       </div>
       <div class="problem-card">
         <div class="num">04</div>
-        <div class="icon">◷</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
         <h3>Delayed response</h3>
         <p>Every second spent identifying a threat manually increases the risk to safety.</p>
       </div>
@@ -353,29 +411,80 @@
     </div>
     <div class="feat-grid">
       <div class="feat-card">
-        <div class="icon">◉</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="11" rx="2"/><path d="M17 10l4-2.5v9L17 14"/></svg></div>
         <h3>Live surveillance</h3>
         <p>Constant AI-assisted monitoring across all feeds simultaneously.</p>
       </div>
       <div class="feat-card">
-        <div class="icon">⛒</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>
         <h3>Zone restriction</h3>
         <p>Instant identification of unauthorized presence in custom-defined high-risk areas.</p>
       </div>
       <div class="feat-card">
-        <div class="icon">◭</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9Z"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
         <h3>Instant alerts</h3>
         <p>Immediate notification triggers to ensure zero delay in emergency response.</p>
       </div>
       <div class="feat-card">
-        <div class="icon">▥</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 2h9l3 3v17H6Z"/><path d="M15 2v3h3M9 12h6M9 15h6M9 9h3"/></svg></div>
         <h3>Automated logging</h3>
         <p>Every incident captured with a timestamp and screenshot for instant evidence.</p>
       </div>
       <div class="feat-card">
-        <div class="icon">▦</div>
+        <div class="icon"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3>Web monitoring</h3>
         <p>A centralized dashboard provides a single source of truth for security teams.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE DEMO (functional) -->
+  <section id="demo" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Working prototype</span>
+      <h2>Draw a zone. Watch it get enforced.</h2>
+      <p class="lede">This is a real, running detection engine — not a mock-up. It samples pixel motion inside the zone you draw and fires an alert the moment a genuine intrusion pattern crosses the threshold, exactly like the rule engine in the architecture below.</p>
+    </div>
+
+    <div class="demo-shell">
+      <div class="demo-toolbar">
+        <div class="demo-title">
+          <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;"><rect x="3" y="6" width="14" height="11" rx="2"/><path d="M17 10l4-2.5v9L17 14"/></svg>
+          SIM_CAM_01 · click-drag on the frame to set a zone
+        </div>
+        <div class="status-pill clear" id="statusPill"><span class="sw"></span><span id="statusText">CLEAR</span></div>
+      </div>
+
+      <div class="demo-body">
+        <div class="demo-stage-wrap">
+          <canvas id="demoCanvas"></canvas>
+          <div class="demo-hint" id="demoHint">Drag to draw a restricted zone</div>
+        </div>
+
+        <div class="demo-controls">
+          <div class="ctrl-row">
+            <button class="btn-sm active" id="btnSim">Simulated feed</button>
+            <button class="btn-sm" id="btnCam">Use my camera</button>
+            <button class="btn-sm" id="btnClearZone">Clear zone</button>
+          </div>
+
+          <div class="slider-row">
+            <label><span>Sensitivity</span><span id="sensVal">Medium</span></label>
+            <input type="range" min="1" max="10" value="5" id="sensitivity">
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-box"><b id="statIncidents">0</b><span>Incidents logged</span></div>
+            <div class="stat-box"><b id="statUptime">00:00</b><span>Session uptime</span></div>
+            <div class="stat-box"><b id="statFps">—</b><span>Processing rate</span></div>
+            <div class="stat-box"><b id="statZone">Not set</b><span>Zone status</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-panel" id="logPanel">
+        <div class="log-row head"><span>Time</span><span>Event</span><span>Severity</span></div>
+        <div class="log-empty" id="logEmpty">No incidents yet — draw a zone and let an object cross it.</div>
       </div>
     </div>
   </section>
@@ -436,13 +545,13 @@
     <div class="section-head">
       <span class="eyebrow">Analytics</span>
       <h2>Smart analytics powered by real-time data.</h2>
-      <p class="lede">Visualizing security trends and incident history.</p>
+      <p class="lede">Visualizing security trends and incident history — the table below fills in live as the demo above logs incidents.</p>
     </div>
     <table>
       <thead><tr><th>Feature</th><th>Functionality</th></tr></thead>
-      <tbody>
+      <tbody id="analyticsBody">
         <tr><td>Live monitor</td><td>Real-time feed with active bounding boxes</td></tr>
-        <tr><td>History log</td><td>Searchable database of all past intrusions</td></tr>
+        <tr><td>History log</td><td id="historyCell">Searchable database of all past intrusions — 0 recorded this session</td></tr>
         <tr><td>Trend reports</td><td>Time-based analytics showing peak activity</td></tr>
         <tr><td>Event stats</td><td>Daily and weekly security performance metrics</td></tr>
       </tbody>
@@ -510,6 +619,256 @@
 <footer class="wrap">
   <p>SENTINELAI — AI-POWERED SMART SURVEILLANCE &amp; INTRUSION ALERT SYSTEM</p>
 </footer>
+
+<script>
+/* ---------- Nav: mobile toggle + scroll-spy ---------- */
+const navToggle = document.getElementById('navToggle');
+const mobilePanel = document.getElementById('mobilePanel');
+navToggle.addEventListener('click', () => mobilePanel.classList.toggle('open'));
+mobilePanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobilePanel.classList.remove('open')));
+
+const navAnchors = document.querySelectorAll('.nav-links a');
+const sections = [...navAnchors].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function spy(){
+  let current = sections[0];
+  const y = window.scrollY + 120;
+  sections.forEach(s => { if (s.offsetTop <= y) current = s; });
+  navAnchors.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+}
+window.addEventListener('scroll', spy, {passive:true});
+spy();
+
+/* ---------- Live intrusion-detection demo ---------- */
+(function(){
+  const canvas = document.getElementById('demoCanvas');
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  const stageWrap = canvas.parentElement;
+  const hint = document.getElementById('demoHint');
+  const pill = document.getElementById('statusPill');
+  const statusText = document.getElementById('statusText');
+  const sensSlider = document.getElementById('sensitivity');
+  const sensVal = document.getElementById('sensVal');
+  const btnSim = document.getElementById('btnSim');
+  const btnCam = document.getElementById('btnCam');
+  const btnClearZone = document.getElementById('btnClearZone');
+  const statIncidents = document.getElementById('statIncidents');
+  const statUptime = document.getElementById('statUptime');
+  const statFps = document.getElementById('statFps');
+  const statZone = document.getElementById('statZone');
+  const logPanel = document.getElementById('logPanel');
+  const logEmpty = document.getElementById('logEmpty');
+  const historyCell = document.getElementById('historyCell');
+
+  let W = 640, H = 400;
+  function resize(){
+    const rect = stageWrap.getBoundingClientRect();
+    W = canvas.width = Math.max(320, Math.floor(rect.width));
+    H = canvas.height = Math.max(200, Math.floor(rect.height));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let mode = 'sim'; // 'sim' | 'cam'
+  let video = null;
+  let stream = null;
+
+  // zone state (in canvas px)
+  let zone = null; // {x,y,w,h}
+  let drawing = false, startX=0, startY=0;
+
+  function canvasPos(e){
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    return { x: cx * (canvas.width/rect.width), y: cy * (canvas.height/rect.height) };
+  }
+  function down(e){
+    const p = canvasPos(e);
+    drawing = true; startX = p.x; startY = p.y;
+    zone = {x:startX, y:startY, w:0, h:0};
+    e.preventDefault();
+  }
+  function move(e){
+    if(!drawing) return;
+    const p = canvasPos(e);
+    zone = { x: Math.min(startX,p.x), y: Math.min(startY,p.y), w: Math.abs(p.x-startX), h: Math.abs(p.y-startY) };
+    e.preventDefault();
+  }
+  function up(){
+    drawing = false;
+    if(zone && (zone.w < 20 || zone.h < 20)) zone = null;
+    statZone.textContent = zone ? 'Armed' : 'Not set';
+    hint.style.display = zone ? 'none' : 'block';
+  }
+  canvas.addEventListener('mousedown', down);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', up);
+  canvas.addEventListener('touchstart', down, {passive:false});
+  canvas.addEventListener('touchmove', move, {passive:false});
+  canvas.addEventListener('touchend', up);
+
+  btnClearZone.addEventListener('click', () => { zone = null; statZone.textContent='Not set'; hint.style.display='block'; });
+
+  sensSlider.addEventListener('input', () => {
+    const v = +sensSlider.value;
+    sensVal.textContent = v <= 3 ? 'Low' : v <= 7 ? 'Medium' : 'High';
+  });
+
+  /* --- simulated intruder scene (deterministic canvas drawing, not scripted alerts) --- */
+  let simObjects = [
+    {x:40, y:0, r:16, vx:1.3, vy:0.9, color:'#9fb0ff'},
+    {x:0, y:0, r:12, vx:-1.0, vy:1.1, color:'#7c8fe0'}
+  ];
+  function initSim(){
+    simObjects.forEach((o,i) => { o.x = Math.random()*W; o.y = Math.random()*H; });
+  }
+  function drawSimFrame(){
+    ctx.fillStyle = '#05070c';
+    ctx.fillRect(0,0,W,H);
+    // faint grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    for(let gx=0; gx<W; gx+=32){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+    for(let gy=0; gy<H; gy+=32){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+    simObjects.forEach(o => {
+      o.x += o.vx; o.y += o.vy;
+      if(o.x < o.r || o.x > W-o.r) o.vx *= -1;
+      if(o.y < o.r || o.y > H-o.r) o.vy *= -1;
+      ctx.beginPath();
+      ctx.fillStyle = o.color;
+      ctx.shadowColor = o.color; ctx.shadowBlur = 14;
+      ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+  }
+  initSim();
+
+  /* --- camera mode --- */
+  async function enableCamera(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+      video = document.createElement('video');
+      video.srcObject = stream; video.muted = true; video.playsInline = true;
+      await video.play();
+      mode = 'cam';
+      btnCam.classList.add('active'); btnSim.classList.remove('active');
+    }catch(err){
+      alert('Camera unavailable or permission denied — staying on the simulated feed.');
+    }
+  }
+  btnCam.addEventListener('click', enableCamera);
+  btnSim.addEventListener('click', () => {
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; video = null; }
+    mode = 'sim';
+    btnSim.classList.add('active'); btnCam.classList.remove('active');
+  });
+
+  /* --- detection engine: diff current vs previous frame, inside zone only --- */
+  let prevData = null;
+  let lastAlertAt = 0;
+  let incidents = 0;
+  let startTime = Date.now();
+  let frameCount = 0, lastFpsCheck = Date.now();
+
+  function beep(){
+    try{
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(); const g = ac.createGain();
+      o.type = 'square'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.06, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.35);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 0.35);
+    }catch(e){}
+  }
+
+  function setAlert(on){
+    pill.classList.toggle('alert', on);
+    pill.classList.toggle('clear', !on);
+    statusText.textContent = on ? 'INTRUSION' : 'CLEAR';
+  }
+
+  function logIncident(){
+    incidents++;
+    statIncidents.textContent = incidents;
+    historyCell.textContent = 'Searchable database of all past intrusions — ' + incidents + ' recorded this session';
+    if(logEmpty) logEmpty.remove();
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    const t = new Date();
+    const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0'), ss = String(t.getSeconds()).padStart(2,'0');
+    row.innerHTML = `<span>${hh}:${mm}:${ss}</span><span>Motion crossed restricted zone (${mode === 'cam' ? 'camera' : 'simulated'} feed)</span><span class="sev">HIGH</span>`;
+    logPanel.insertBefore(row, logPanel.children[1] || null);
+  }
+
+  function tick(){
+    frameCount++;
+    const now = Date.now();
+    if(now - lastFpsCheck > 1000){
+      statFps.textContent = frameCount + '/s';
+      frameCount = 0; lastFpsCheck = now;
+    }
+    statUptime.textContent = new Date(now - startTime).toISOString().substr(14,5);
+
+    if(mode === 'cam' && video && video.readyState >= 2){
+      ctx.drawImage(video, 0, 0, W, H);
+    } else {
+      drawSimFrame();
+    }
+
+    // zone overlay
+    if(zone){
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,176,32,0.75)';
+      ctx.setLineDash([6,5]);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,176,32,0.08)';
+      ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+      ctx.fillStyle = '#FFB020';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('RESTRICTED ZONE', zone.x+4, zone.y-6 > 8 ? zone.y-6 : zone.y+14);
+      ctx.restore();
+    }
+
+    // motion diff inside zone
+    if(zone){
+      const zx = Math.max(0, Math.floor(zone.x)), zy = Math.max(0, Math.floor(zone.y));
+      const zw = Math.min(W-zx, Math.floor(zone.w)), zh = Math.min(H-zy, Math.floor(zone.h));
+      if(zw > 4 && zh > 4){
+        const frame = ctx.getImageData(zx, zy, zw, zh);
+        if(prevData && prevData.width === frame.width && prevData.height === frame.height){
+          let diffSum = 0;
+          const a = frame.data, b = prevData.data;
+          const step = 4 * 4; // sample every 4th pixel for speed
+          for(let i=0; i<a.length; i+=step){
+            diffSum += Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]);
+          }
+          const sampleCount = a.length/step;
+          const avgDiff = diffSum / sampleCount;
+          const threshold = 34 - (+sensSlider.value * 2.6); // higher sensitivity -> lower threshold
+          const triggered = avgDiff > Math.max(threshold, 4);
+
+          setAlert(triggered);
+          if(triggered && now - lastAlertAt > 3500){
+            lastAlertAt = now;
+            logIncident();
+            beep();
+          }
+        }
+        prevData = frame;
+      }
+    } else {
+      setAlert(false);
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 
 </body>
 </html>
