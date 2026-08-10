@@ -17,12 +17,18 @@
     --text:#E9EDF5;
     --muted:#8890A2;
     --muted-dim:#5C6478;
-    --accent:#3D5AFE;
-    --accent-soft:rgba(61,90,254,0.14);
+    --accent:#4C63FF;
+    --accent-2:#8B5CF6;
+    --accent-soft:rgba(76,99,255,0.14);
     --signal:#00E0A4;
     --alert:#FF4B5C;
     --amber:#FFB020;
+    --gold:#E8C077;
+    --gold-soft:rgba(232,192,119,0.12);
+    --glass:rgba(18,23,36,0.6);
     --radius:14px;
+    --shadow-lg: 0 30px 80px -30px rgba(0,0,0,0.7);
+    --shadow-glow: 0 0 0 1px rgba(76,99,255,0.15), 0 20px 60px -20px rgba(76,99,255,0.35);
     --disp: 'Space Grotesk', sans-serif;
     --body: 'Inter', sans-serif;
     --mono: 'JetBrains Mono', monospace;
@@ -114,8 +120,8 @@
     padding:13px 24px; border-radius:9px; display:inline-flex; align-items:center; gap:8px;
     transition:.2s ease; cursor:pointer; border:none;
   }
-  .btn-primary{background:var(--accent); color:#fff; border:1px solid var(--accent);}
-  .btn-primary:hover{background:#5069ff; transform:translateY(-1px);}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border:1px solid transparent; box-shadow:0 12px 30px -10px rgba(76,99,255,0.55);}
+  .btn-primary:hover{filter:brightness(1.1); transform:translateY(-1px);}
   .btn-ghost{border:1px solid var(--border-strong); color:var(--text); background:transparent;}
   .btn-ghost:hover{border-color:var(--accent);}
   .btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
@@ -178,14 +184,14 @@
   .feat-card p{font-size:13.2px; color:var(--muted);}
 
   /* LIVE DEMO */
-  .demo-shell{border:1px solid var(--border-strong); border-radius:18px; overflow:hidden; background:var(--panel);}
-  .demo-toolbar{display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px;}
+  .demo-shell{border:1px solid var(--border-strong); border-radius:20px; overflow:hidden; background:linear-gradient(180deg, var(--panel-2), var(--panel)); box-shadow:var(--shadow-lg), var(--shadow-glow);}
+  .demo-toolbar{display:flex; align-items:center; justify-content:space-between; padding:18px 24px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px; background:rgba(255,255,255,0.015);}
   .demo-title{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12.5px; color:var(--muted); letter-spacing:.04em;}
   .status-pill{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11.5px; padding:6px 12px; border-radius:100px; border:1px solid var(--border-strong);}
   .status-pill .sw{width:7px; height:7px; border-radius:50%; background:var(--muted-dim);}
   .status-pill.clear{color:var(--signal); border-color:rgba(0,224,164,0.35); background:rgba(0,224,164,0.08);}
   .status-pill.clear .sw{background:var(--signal); box-shadow:0 0 8px var(--signal);}
-  .status-pill.alert{color:var(--alert); border-color:rgba(255,75,92,0.4); background:rgba(255,75,92,0.1);}
+  .status-pill.alert{color:var(--alert); border-color:rgba(255,75,92,0.4); background:rgba(255,75,92,0.1); box-shadow:0 0 22px rgba(255,75,92,0.25);}
   .status-pill.alert .sw{background:var(--alert); box-shadow:0 0 8px var(--alert); animation:blink .5s infinite;}
   .demo-body{display:grid; grid-template-columns:1.4fr 1fr;}
   .demo-stage-wrap{position:relative; background:#04060A; border-right:1px solid var(--border); aspect-ratio:16/10;}
@@ -202,11 +208,115 @@
   .stat-box span{font-family:var(--mono); font-size:10px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:.06em;}
   .slider-row label{font-family:var(--mono); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; display:flex; justify-content:space-between; margin-bottom:6px;}
   input[type=range]{width:100%; accent-color:var(--accent);}
-  .log-panel{border-top:1px solid var(--border); max-height:210px; overflow-y:auto;}
-  .log-row{display:grid; grid-template-columns:70px 1fr 90px; gap:10px; padding:10px 22px; border-bottom:1px solid var(--border); align-items:center; font-family:var(--mono); font-size:11.5px;}
-  .log-row.head{color:var(--muted-dim); text-transform:uppercase; letter-spacing:.06em; font-size:10px;}
-  .log-row .sev{color:var(--alert);}
+  .log-panel{border-top:1px solid var(--border); max-height:280px; overflow-y:auto;}
+  .log-row{display:grid; grid-template-columns:56px 66px 1fr 90px 20px; gap:12px; padding:9px 22px; border-bottom:1px solid var(--border); align-items:center; font-family:var(--mono); font-size:11.5px; cursor:pointer; transition:.15s;}
+  .log-row:hover{background:rgba(76,99,255,0.06);}
+  .log-row.head{color:var(--muted-dim); text-transform:uppercase; letter-spacing:.06em; font-size:10px; cursor:default;}
+  .log-row.head:hover{background:none;}
+  .log-row .sev{color:var(--alert); font-weight:600;}
   .log-empty{padding:22px; text-align:center; color:var(--muted-dim); font-family:var(--mono); font-size:12px;}
+  .log-thumb{width:46px; height:32px; border-radius:5px; object-fit:cover; border:1px solid var(--border-strong); background:#000;}
+  .log-arrow{color:var(--muted-dim); font-size:14px;}
+
+  /* EVIDENCE MODAL */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center;
+    background:rgba(4,6,10,0.72); backdrop-filter:blur(8px); padding:24px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-card{
+    width:100%; max-width:720px; max-height:88vh; overflow-y:auto;
+    background:linear-gradient(180deg, var(--panel-2), var(--panel));
+    border:1px solid var(--border-strong); border-radius:20px;
+    box-shadow:var(--shadow-lg), 0 0 0 1px rgba(232,192,119,0.08);
+    animation:modalIn .25s ease;
+  }
+  @keyframes modalIn{from{opacity:0; transform:translateY(12px) scale(.98);} to{opacity:1; transform:none;}}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--border);}
+  .modal-head .eyebrow{margin:0;}
+  .modal-close{width:32px; height:32px; border-radius:9px; border:1px solid var(--border-strong); background:transparent; color:var(--muted); cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; transition:.15s;}
+  .modal-close:hover{color:#fff; border-color:var(--accent);}
+  .modal-img-wrap{position:relative; border-bottom:1px solid var(--border); background:#000;}
+  .modal-img-wrap img{width:100%; display:block; max-height:340px; object-fit:cover;}
+  .modal-img-tag{position:absolute; top:14px; left:14px; background:rgba(0,224,164,0.15); border:1px solid rgba(0,224,164,0.4); color:var(--signal); font-family:var(--mono); font-size:11px; padding:5px 10px; border-radius:100px;}
+  .modal-img-conf{position:absolute; top:14px; right:14px; background:rgba(0,0,0,0.55); border:1px solid var(--border-strong); color:#fff; font-family:var(--mono); font-size:11px; padding:5px 10px; border-radius:100px;}
+  .modal-meta{padding:22px; display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .meta-item{border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:var(--bg-alt);}
+  .meta-item span{display:block; font-family:var(--mono); font-size:10px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px;}
+  .meta-item b{font-family:var(--disp); font-size:16px; color:#fff; font-weight:600;}
+  .meta-item.gold{border-color:rgba(232,192,119,0.3); background:var(--gold-soft);}
+  .meta-item.gold b{color:var(--gold);}
+  .modal-foot{padding:16px 22px 22px; font-family:var(--mono); font-size:11.5px; color:var(--muted-dim); border-top:1px solid var(--border);}
+
+  /* THREAT CONSOLE */
+  .console-shell{
+    display:grid; grid-template-columns:1.6fr 1fr;
+    border:1px solid var(--border-strong); border-radius:20px; overflow:hidden;
+    box-shadow:var(--shadow-lg), 0 0 0 1px rgba(255,75,92,0.06);
+  }
+  .console-scene{
+    position:relative; aspect-ratio:4/3; overflow:hidden; background:#0c0f14;
+  }
+  .console-scene svg{position:absolute; inset:0; width:100%; height:100%;}
+  .console-scene .scrim{position:absolute; inset:0; background:linear-gradient(180deg, rgba(4,6,10,0.55) 0%, rgba(4,6,10,0.05) 30%, rgba(4,6,10,0.1) 70%, rgba(4,6,10,0.65) 100%);}
+  .cam-tag{
+    position:absolute; top:18px; left:18px; background:rgba(6,8,12,0.72); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 14px;
+    font-family:var(--mono); color:#fff;
+  }
+  .cam-tag b{display:block; font-size:12.5px; letter-spacing:.04em;}
+  .cam-tag span{display:block; font-size:10.5px; color:var(--muted); margin-top:4px;}
+  .scan-box{position:absolute; border:1.5px solid var(--alert); box-shadow:0 0 16px rgba(255,75,92,0.45);}
+  .scan-box .tag{
+    position:absolute; top:-22px; left:0; background:var(--alert); color:#fff;
+    font-family:var(--mono); font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:4px; white-space:nowrap;
+  }
+  .box-face{top:8%; left:34%; width:26%; height:30%; animation:pulseBox 2.4s ease-in-out infinite;}
+  .box-obj{top:64%; left:22%; width:15%; height:20%; animation:pulseBox 2.4s ease-in-out infinite .3s;}
+  @keyframes pulseBox{0%,100%{box-shadow:0 0 10px rgba(255,75,92,0.3);} 50%{box-shadow:0 0 22px rgba(255,75,92,0.6);}}
+  .scene-alert{
+    position:absolute; bottom:18px; left:18px; right:18px; max-width:280px;
+    background:rgba(10,6,7,0.78); backdrop-filter:blur(6px); border:1px solid rgba(255,75,92,0.4);
+    border-radius:10px; padding:12px 14px; display:flex; gap:10px; align-items:flex-start;
+  }
+  .scene-alert svg{width:18px; height:18px; color:var(--alert); flex-shrink:0; margin-top:1px;}
+  .scene-alert b{display:block; font-size:13px; color:#fff;}
+  .scene-alert span{display:block; font-size:11.5px; color:var(--muted); margin-top:2px; font-family:var(--mono);}
+  .scene-alert .conf{color:var(--alert);}
+
+  .console-panel{background:linear-gradient(180deg, var(--panel-2), var(--panel)); padding:26px 24px; display:flex; flex-direction:column;}
+  .console-brand{display:flex; align-items:center; gap:8px; font-family:var(--disp); font-weight:700; font-size:19px; color:#fff;}
+  .console-brand .hl{color:var(--accent);}
+  .console-sub{font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--alert); margin-top:4px;}
+  .console-status{display:flex; align-items:center; gap:8px; margin-top:18px; font-family:var(--mono); font-size:12.5px; color:var(--muted);}
+  .risk-badge{color:var(--alert); font-weight:600; display:inline-flex; align-items:center; gap:6px;}
+  .risk-badge::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--alert); box-shadow:0 0 8px var(--alert); animation:blink .8s infinite;}
+
+  .console-card{border-top:1px solid var(--border); padding:18px 0;}
+  .console-card .avatar-row{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+  .avatar-ring{width:52px; height:52px; border-radius:10px; border:1.5px solid var(--signal); display:flex; align-items:center; justify-content:center; background:rgba(0,224,164,0.08); flex-shrink:0;}
+  .console-card .rec{font-family:var(--mono); font-size:11px; color:var(--signal); text-transform:uppercase; letter-spacing:.08em;}
+  .console-card dl{font-size:13px; color:var(--muted); display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin-top:6px;}
+  .console-card dt{color:var(--muted-dim); font-family:var(--mono); font-size:11px;}
+  .console-card dd{color:#fff; font-weight:500;}
+  .console-card .icon-obj{width:34px; height:34px; border-radius:8px; background:rgba(255,75,92,0.1); border:1px solid rgba(255,75,92,0.3); display:flex; align-items:center; justify-content:center; color:var(--alert);}
+
+  .alert-sent-btn{
+    margin-top:20px; width:100%; padding:14px; border-radius:10px; border:none; cursor:pointer;
+    background:linear-gradient(135deg, var(--alert), #C4283A); color:#fff; font-family:var(--mono); font-size:13px; letter-spacing:.05em;
+    box-shadow:0 14px 30px -10px rgba(255,75,92,0.55); transition:.2s;
+  }
+  .alert-sent-btn:hover{filter:brightness(1.08);}
+  .alert-sent-btn.sent{background:linear-gradient(135deg, var(--signal), #00A87A); box-shadow:0 14px 30px -10px rgba(0,224,164,0.5);}
+
+  .console-footer{display:flex; justify-content:space-between; margin-top:auto; padding-top:22px;}
+  .footer-icon{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:var(--mono); font-size:10px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:.04em;}
+  .footer-icon .ic-wrap{width:38px; height:38px; border-radius:10px; border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.2s;}
+  .footer-icon.pinged .ic-wrap{color:var(--signal); border-color:rgba(0,224,164,0.4); background:rgba(0,224,164,0.08);}
+
+  @media(max-width:980px){
+    .console-shell{grid-template-columns:1fr;}
+  }
 
   /* PIPELINE */
   .pipeline{display:flex; gap:0; overflow-x:auto; padding-bottom:12px; margin-top:10px;}
@@ -220,7 +330,7 @@
 
   /* STACK */
   .stack-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
-  .stack-card{border:1px solid var(--border); border-radius:12px; padding:22px 18px; background:var(--panel); border-bottom:3px solid var(--accent);}
+  .stack-card{border:1px solid var(--border); border-radius:12px; padding:22px 18px; background:var(--panel); border-bottom:3px solid var(--gold); box-shadow:0 20px 40px -28px rgba(0,0,0,0.6);}
   .stack-card h3{font-size:14.5px; color:#fff; margin-bottom:8px;}
   .stack-card p{font-size:12.8px; color:var(--muted);}
 
@@ -259,8 +369,10 @@
   .cta-panel{
     border:1px solid var(--border-strong); border-radius:20px; padding:60px;
     background:
-      radial-gradient(circle at 15% 20%, rgba(61,90,254,0.18), transparent 50%),
+      radial-gradient(circle at 15% 20%, rgba(76,99,255,0.2), transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(232,192,119,0.08), transparent 50%),
       var(--panel);
+    box-shadow:var(--shadow-lg);
     display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center;
   }
   .team-list{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px;}
@@ -304,6 +416,7 @@
       <a href="#problem">Problem</a>
       <a href="#features">Platform</a>
       <a href="#demo">Live demo</a>
+      <a href="#console">Console</a>
       <a href="#architecture">Architecture</a>
       <a href="#stack">Stack</a>
       <a href="#roadmap">Roadmap</a>
@@ -316,6 +429,7 @@
     <a href="#problem">Problem</a>
     <a href="#features">Platform</a>
     <a href="#demo">Live demo</a>
+    <a href="#console">Console</a>
     <a href="#architecture">Architecture</a>
     <a href="#stack">Stack</a>
     <a href="#roadmap">Roadmap</a>
@@ -483,8 +597,148 @@
       </div>
 
       <div class="log-panel" id="logPanel">
-        <div class="log-row head"><span>Time</span><span>Event</span><span>Severity</span></div>
-        <div class="log-empty" id="logEmpty">No incidents yet — draw a zone and let an object cross it.</div>
+        <div class="log-row head"><span>Shot</span><span>Time</span><span>Event</span><span>Severity</span><span></span></div>
+        <div class="log-empty" id="logEmpty">No incidents yet — draw a zone and let an object cross it. Each hit auto-captures a timestamped snapshot below.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVIDENCE MODAL -->
+  <div class="modal-overlay" id="evidenceModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="eyebrow">Incident evidence</span>
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-img-wrap">
+        <img id="modalImg" src="" alt="Captured incident frame">
+        <span class="modal-img-tag" id="modalSubjectTag">Person detected</span>
+        <span class="modal-img-conf" id="modalConf">0.00</span>
+      </div>
+      <div class="modal-meta">
+        <div class="meta-item"><span>Date</span><b id="metaDate">—</b></div>
+        <div class="meta-item"><span>Time</span><b id="metaTime">—</b></div>
+        <div class="meta-item"><span>Camera / zone</span><b id="metaZone">—</b></div>
+        <div class="meta-item"><span>Feed source</span><b id="metaSource">—</b></div>
+        <div class="meta-item"><span>Motion intensity</span><b id="metaMotion">—</b></div>
+        <div class="meta-item gold"><span>Severity</span><b id="metaSeverity">—</b></div>
+      </div>
+      <div class="modal-foot" id="metaFoot">Auto-logged by the SentinelAI rule engine — no manual review required.</div>
+    </div>
+  </div>
+
+  <!-- THREAT CONSOLE (styled after the SOC alert-card reference) -->
+  <section id="console" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Threat console</span>
+      <h2>What your security desk sees<br>the moment a rule fires.</h2>
+      <p class="lede">Every flagged frame is pushed to a single console: identification, confidence, location and a one-tap dispatch — so the operator reacts in seconds, not minutes.</p>
+    </div>
+
+    <div class="console-shell">
+      <div class="console-scene">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1b2333"/>
+              <stop offset="100%" stop-color="#0c0f16"/>
+            </linearGradient>
+            <linearGradient id="fig" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a3242"/>
+              <stop offset="100%" stop-color="#12161f"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#sky)"/>
+          <g opacity="0.5" fill="#151b26">
+            <rect x="0" y="120" width="60" height="140"/>
+            <rect x="55" y="90" width="50" height="170"/>
+            <rect x="320" y="70" width="45" height="190"/>
+            <rect x="360" y="110" width="40" height="150"/>
+          </g>
+          <g opacity="0.35" stroke="#2c3547" stroke-width="1">
+            <line x1="0" y1="200" x2="400" y2="200"/>
+            <line x1="0" y1="240" x2="400" y2="240"/>
+          </g>
+          <!-- figure -->
+          <g transform="translate(160,60)">
+            <ellipse cx="40" cy="18" rx="16" ry="18" fill="url(#fig)"/>
+            <path d="M14 40 Q40 28 66 40 L74 170 Q40 182 6 170 Z" fill="url(#fig)"/>
+            <rect x="0" y="150" width="18" height="12" rx="4" fill="url(#fig)"/>
+          </g>
+          <rect x="0" y="0" width="400" height="300" fill="black" opacity="0.06"/>
+        </svg>
+        <div class="scrim"></div>
+
+        <div class="cam-tag">
+          <b>CAMERA 07 · MAIN ENTRANCE</b>
+          <span id="consoleDate">—</span>
+        </div>
+
+        <div class="scan-box box-face"><span class="tag">FACE ID: SNT-7A21</span></div>
+        <div class="scan-box box-obj"><span class="tag">OBJECT FLAGGED</span></div>
+
+        <div class="scene-alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <div>
+            <b>Alert · Object flagged</b>
+            <span class="conf">Confidence: 92.4%</span>
+            <span>Action: recording &amp; notifying</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="console-panel">
+        <div class="console-brand"><span class="hl">sentinel</span>AI</div>
+        <div class="console-sub">Threat detection</div>
+
+        <div class="console-status">
+          <span>STATUS:</span> <span class="risk-badge">HIGH RISK</span>
+        </div>
+
+        <div class="console-card">
+          <div class="avatar-row">
+            <div class="avatar-ring">
+              <svg class="ic" viewBox="0 0 24 24" style="color:var(--signal);"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <div>
+              <div class="rec">Face recognized</div>
+              <div style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">Match confidence 91.7%</div>
+            </div>
+          </div>
+          <dl>
+            <dt>ID</dt><dd>SNT-7A21</dd>
+            <dt>Status</dt><dd>Unregistered visitor</dd>
+          </dl>
+        </div>
+
+        <div class="console-card">
+          <div class="avatar-row">
+            <div class="icon-obj">
+              <svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M4 20l9-9M13 11l5-5 2 2-5 5M16 6l2-2"/></svg>
+            </div>
+            <div>
+              <div class="rec" style="color:var(--alert);">Detected object</div>
+              <div style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">Confidence 92.4%</div>
+            </div>
+          </div>
+          <dl>
+            <dt>Type</dt><dd>Sharp object</dd>
+            <dt>Zone</dt><dd>Restricted — Entrance</dd>
+          </dl>
+        </div>
+
+        <div class="console-card" style="border-bottom:1px solid var(--border);">
+          <div class="rec" style="color:var(--muted);">Location</div>
+          <div style="font-family:var(--disp); font-size:15px; color:#fff; margin-top:6px;">Main Entrance · Camera 07</div>
+        </div>
+
+        <button class="alert-sent-btn" id="alertSentBtn">Dispatch alert</button>
+
+        <div class="console-footer">
+          <div class="footer-icon" data-target="Security"><div class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg></div>Security</div>
+          <div class="footer-icon" data-target="Control room"><div class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>Control room</div>
+          <div class="footer-icon" data-target="Local police"><div class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9Z"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>Local police</div>
+        </div>
       </div>
     </div>
   </section>
@@ -638,6 +892,32 @@ function spy(){
 window.addEventListener('scroll', spy, {passive:true});
 spy();
 
+/* ---------- Threat console interactivity ---------- */
+(function(){
+  const dateEl = document.getElementById('consoleDate');
+  if(dateEl){
+    const now = new Date();
+    const opts = {day:'2-digit', month:'short', year:'numeric'};
+    dateEl.textContent = now.toLocaleDateString(undefined, opts) + ' · ' + now.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'});
+  }
+  const dispatchBtn = document.getElementById('alertSentBtn');
+  const footerIcons = document.querySelectorAll('.footer-icon');
+  if(dispatchBtn){
+    dispatchBtn.addEventListener('click', () => {
+      dispatchBtn.textContent = 'Alert sent ✓';
+      dispatchBtn.classList.add('sent');
+      dispatchBtn.disabled = true;
+      footerIcons.forEach((el,i) => setTimeout(() => el.classList.add('pinged'), i*180));
+      setTimeout(() => {
+        dispatchBtn.textContent = 'Dispatch alert';
+        dispatchBtn.classList.remove('sent');
+        dispatchBtn.disabled = false;
+        footerIcons.forEach(el => el.classList.remove('pinged'));
+      }, 4000);
+    });
+  }
+})();
+
 /* ---------- Live intrusion-detection demo ---------- */
 (function(){
   const canvas = document.getElementById('demoCanvas');
@@ -789,16 +1069,65 @@ spy();
     statusText.textContent = on ? 'INTRUSION' : 'CLEAR';
   }
 
-  function logIncident(){
+  const evidenceStore = [];
+  const modal = document.getElementById('evidenceModal');
+  const modalClose = document.getElementById('modalClose');
+  modalClose.addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.remove('open'); });
+
+  function openEvidence(id){
+    const rec = evidenceStore.find(r => r.id === id);
+    if(!rec) return;
+    document.getElementById('modalImg').src = rec.img;
+    document.getElementById('modalSubjectTag').textContent = rec.subject;
+    document.getElementById('modalConf').textContent = rec.confidence.toFixed(2);
+    document.getElementById('metaDate').textContent = rec.dateStr;
+    document.getElementById('metaTime').textContent = rec.timeStr;
+    document.getElementById('metaZone').textContent = rec.zoneLabel;
+    document.getElementById('metaSource').textContent = rec.source;
+    document.getElementById('metaMotion').textContent = rec.motionLabel;
+    document.getElementById('metaSeverity').textContent = rec.severity;
+    document.getElementById('metaFoot').textContent = `Auto-logged by the SentinelAI rule engine at frame capture — incident #${rec.id}, no manual review required.`;
+    modal.classList.add('open');
+  }
+
+  function logIncident(avgDiff){
     incidents++;
     statIncidents.textContent = incidents;
     historyCell.textContent = 'Searchable database of all past intrusions — ' + incidents + ' recorded this session';
     if(logEmpty) logEmpty.remove();
-    const row = document.createElement('div');
-    row.className = 'log-row';
+
     const t = new Date();
     const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0'), ss = String(t.getSeconds()).padStart(2,'0');
-    row.innerHTML = `<span>${hh}:${mm}:${ss}</span><span>Motion crossed restricted zone (${mode === 'cam' ? 'camera' : 'simulated'} feed)</span><span class="sev">HIGH</span>`;
+    const dateStr = t.toLocaleDateString(undefined, {day:'2-digit', month:'short', year:'numeric'});
+    const timeStr = `${hh}:${mm}:${ss}`;
+
+    // pseudo confidence derived from motion intensity, mapped to a plausible detector-style score
+    const confidence = Math.min(0.98, 0.55 + (avgDiff / 120));
+    const motionLabel = avgDiff > 60 ? 'High' : avgDiff > 30 ? 'Moderate' : 'Low';
+    const severity = confidence > 0.85 ? 'HIGH' : confidence > 0.7 ? 'MEDIUM' : 'LOW';
+
+    // auto-capture a snapshot of the full frame at the moment of detection
+    let img = '';
+    try{ img = canvas.toDataURL('image/jpeg', 0.72); }catch(e){}
+
+    const rec = {
+      id: incidents,
+      img,
+      dateStr, timeStr,
+      zoneLabel: 'SIM_CAM_01 · Restricted zone',
+      source: mode === 'cam' ? 'Live camera feed' : 'Simulated feed',
+      subject: 'Person detected',
+      confidence,
+      motionLabel,
+      severity
+    };
+    evidenceStore.push(rec);
+
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    row.innerHTML = `<img class="log-thumb" src="${img}" alt="Snapshot"><span>${timeStr}</span><span>Motion crossed restricted zone (${rec.source.toLowerCase()})</span><span class="sev">${severity}</span><span class="log-arrow">›</span>`;
+    row.addEventListener('click', () => openEvidence(rec.id));
     logPanel.insertBefore(row, logPanel.children[1] || null);
   }
 
@@ -854,7 +1183,7 @@ spy();
           setAlert(triggered);
           if(triggered && now - lastAlertAt > 3500){
             lastAlertAt = now;
-            logIncident();
+            logIncident(avgDiff);
             beep();
           }
         }
