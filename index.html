@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelAI — AI-Powered Smart Surveillance &amp; Intrusion Alert System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0D14;
+    --bg-alt:#0E121C;
+    --panel:#10151F;
+    --border:rgba(255,255,255,0.08);
+    --border-strong:rgba(255,255,255,0.16);
+    --text:#E9EDF5;
+    --muted:#8890A2;
+    --muted-dim:#5C6478;
+    --accent:#3D5AFE;
+    --accent-soft:rgba(61,90,254,0.14);
+    --signal:#00E0A4;
+    --alert:#FF4B5C;
+    --amber:#FFB020;
+    --radius:14px;
+    --disp: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events:none;
+    z-index:0;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
+  ::selection{background:var(--accent); color:#fff;}
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-soft);
+    border:1px solid rgba(61,90,254,0.35);
+    padding:6px 12px; border-radius:100px;
+  }
+  .eyebrow::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--signal); box-shadow:0 0 8px var(--signal); animation:blink 1.8s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+  h1,h2,h3{font-family:var(--disp); font-weight:600; letter-spacing:-0.02em; color:#fff;}
+  h2{font-size:clamp(28px,4vw,44px); line-height:1.08;}
+  .lede{color:var(--muted); font-size:17px; max-width:560px; margin-top:14px;}
+  .section-head{margin-bottom:56px;}
+  .section-head .eyebrow{margin-bottom:18px;}
+  section{position:relative; padding:110px 0; border-bottom:1px solid var(--border);}
+
+  /* NAV */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(10,13,20,0.72); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  nav{display:flex; align-items:center; justify-content:space-between; padding:16px 32px; max-width:1180px; margin:0 auto;}
+  .logo{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:700; font-size:18px; color:#fff;}
+  .logo-mark{width:26px; height:26px; border:1.5px solid var(--accent); border-radius:6px; position:relative; flex-shrink:0;}
+  .logo-mark::after{content:""; position:absolute; inset:5px; border:1.5px solid var(--signal); border-radius:2px;}
+  .nav-links{display:flex; gap:34px; font-size:14px; color:var(--muted);}
+  .nav-links a:hover{color:#fff;}
+  .nav-cta{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:.04em;
+    border:1px solid var(--border-strong); padding:9px 18px; border-radius:8px;
+    color:#fff; transition:.2s;
+  }
+  .nav-cta:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .nav-toggle{display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none;}
+  .nav-toggle span{width:22px; height:2px; background:#fff;}
+
+  /* HERO */
+  .hero{padding:190px 0 120px; overflow:hidden;}
+  .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:50px; align-items:center;}
+  .hero h1{font-size:clamp(38px,5.4vw,64px); line-height:1.03; margin:22px 0 20px;}
+  .hero h1 .hl{color:var(--accent);}
+  .hero p.lede{max-width:520px; font-size:17.5px;}
+  .hero-actions{display:flex; gap:14px; margin-top:34px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono); font-size:13px; letter-spacing:.04em;
+    padding:13px 24px; border-radius:9px; display:inline-flex; align-items:center; gap:8px;
+    transition:.2s ease;
+  }
+  .btn-primary{background:var(--accent); color:#fff; border:1px solid var(--accent);}
+  .btn-primary:hover{background:#5069ff; transform:translateY(-1px);}
+  .btn-ghost{border:1px solid var(--border-strong); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--accent);}
+
+  .hero-stats{display:flex; gap:36px; margin-top:52px; flex-wrap:wrap;}
+  .hero-stat b{display:block; font-family:var(--disp); font-size:26px; color:#fff;}
+  .hero-stat span{font-family:var(--mono); font-size:11.5px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:.08em;}
+
+  /* Signature: detection viewport */
+  .viewport{
+    position:relative; border-radius:16px; overflow:hidden;
+    border:1px solid var(--border-strong);
+    background:
+      radial-gradient(circle at 30% 20%, rgba(61,90,254,0.16), transparent 55%),
+      linear-gradient(160deg, #0D1220 0%, #070910 100%);
+    aspect-ratio: 4/5; padding:18px;
+  }
+  .viewport-topbar{display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:.06em;}
+  .rec-dot{display:inline-flex; align-items:center; gap:6px; color:var(--alert);}
+  .rec-dot::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--alert); animation:blink 1s infinite;}
+  .viewport-stage{position:relative; height:calc(100% - 60px); margin-top:14px; border:1px solid rgba(255,255,255,0.06); border-radius:10px; overflow:hidden;}
+  .scan-line{position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--accent), transparent); box-shadow:0 0 14px var(--accent); animation:scan 3.2s linear infinite;}
+  @keyframes scan{0%{top:0%;} 100%{top:100%;}}
+  .zone-poly{position:absolute; border:1.5px dashed rgba(255,176,32,0.55); background:rgba(255,176,32,0.06); border-radius:4px;}
+  .z1{top:14%; left:10%; width:36%; height:30%;}
+  .zone-label{position:absolute; top:-20px; left:0; font-family:var(--mono); font-size:9.5px; color:var(--amber); letter-spacing:.05em;}
+  .bbox{position:absolute; border:1.5px solid var(--signal); border-radius:3px; animation:lockon 2.6s ease-in-out infinite;}
+  @keyframes lockon{0%,100%{box-shadow:0 0 0 rgba(0,224,164,0);} 50%{box-shadow:0 0 18px rgba(0,224,164,0.35);}}
+  .bbox{top:38%; left:44%; width:22%; height:38%;}
+  .bbox-tag{position:absolute; top:-22px; left:-2px; background:var(--signal); color:#04150F; font-family:var(--mono); font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:3px; white-space:nowrap;}
+  .corner{position:absolute; width:16px; height:16px; border-color:rgba(255,255,255,0.35);}
+  .c1{top:8px; left:8px; border-top:2px solid; border-left:2px solid;}
+  .c2{top:8px; right:8px; border-top:2px solid; border-right:2px solid;}
+  .c3{bottom:8px; left:8px; border-bottom:2px solid; border-left:2px solid;}
+  .c4{bottom:8px; right:8px; border-bottom:2px solid; border-right:2px solid;}
+  .viewport-footer{display:flex; justify-content:space-between; margin-top:12px; font-family:var(--mono); font-size:10px; color:var(--muted-dim);}
+  .alert-toast{
+    position:absolute; bottom:14px; left:14px; right:14px;
+    background:rgba(255,75,92,0.12); border:1px solid rgba(255,75,92,0.4);
+    border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:11px; color:#FFC7CC;
+    display:flex; align-items:center; gap:8px;
+    animation:toastIn 3.2s ease-in-out infinite;
+  }
+  @keyframes toastIn{0%,70%{opacity:1;} 85%{opacity:0;} 100%{opacity:1;}}
+
+  /* PROBLEM */
+  .problem-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
+  .problem-card{background:var(--panel); padding:32px 26px;}
+  .problem-card .num{font-family:var(--mono); color:var(--muted-dim); font-size:12px;}
+  .problem-card h3{font-size:17px; margin:16px 0 10px; color:#fff;}
+  .problem-card p{color:var(--muted); font-size:14px;}
+  .problem-card .icon{width:38px; height:38px; border-radius:9px; background:rgba(255,75,92,0.1); border:1px solid rgba(255,75,92,0.25); display:flex; align-items:center; justify-content:center; color:var(--alert); font-size:16px; margin-bottom:10px;}
+
+  /* FEATURES */
+  .feat-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
+  .feat-card{background:var(--panel); padding:30px 22px; transition:.2s;}
+  .feat-card:hover{background:#141B29;}
+  .feat-card .icon{width:36px; height:36px; border-radius:9px; background:var(--accent-soft); border:1px solid rgba(61,90,254,0.3); display:flex; align-items:center; justify-content:center; color:var(--accent); margin-bottom:16px; font-size:16px;}
+  .feat-card h3{font-size:15.5px; margin-bottom:8px; color:#fff;}
+  .feat-card p{font-size:13.2px; color:var(--muted);}
+
+  /* PIPELINE */
+  .pipeline{display:flex; gap:0; overflow-x:auto; padding-bottom:12px; margin-top:10px;}
+  .stage{flex:1; min-width:170px; position:relative; padding:0 18px 0 0;}
+  .stage-num{font-family:var(--mono); font-size:11px; color:var(--accent);}
+  .stage-bar{height:3px; border-radius:3px; margin:14px 0 16px; background:linear-gradient(90deg,var(--accent),transparent);}
+  .stage h3{font-size:15px; color:#fff; margin-bottom:6px;}
+  .stage p{font-size:12.8px; color:var(--muted);}
+  .stage::after{content:"›"; position:absolute; right:-4px; top:0; color:var(--muted-dim); font-size:20px; font-family:var(--disp);}
+  .stage:last-child::after{content:"";}
+
+  /* STACK */
+  .stack-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .stack-card{border:1px solid var(--border); border-radius:12px; padding:22px 18px; background:var(--panel); border-bottom:3px solid var(--accent);}
+  .stack-card h3{font-size:14.5px; color:#fff; margin-bottom:8px;}
+  .stack-card p{font-size:12.8px; color:var(--muted);}
+
+  /* WHY / TIMELINE-LIST */
+  .why-wrap{display:grid; grid-template-columns:.9fr 1.1fr; gap:60px; align-items:start;}
+  .why-list{list-style:none;}
+  .why-list li{display:flex; gap:18px; padding:22px 0; border-top:1px solid var(--border);}
+  .why-list li:last-child{border-bottom:1px solid var(--border);}
+  .why-list .dot{width:10px; height:10px; border-radius:50%; background:var(--signal); margin-top:6px; flex-shrink:0; box-shadow:0 0 10px rgba(0,224,164,0.5);}
+  .why-list h3{font-size:16px; color:#fff; margin-bottom:5px;}
+  .why-list p{font-size:13.6px; color:var(--muted);}
+
+  /* TABLE */
+  table{width:100%; border-collapse:collapse; border:1px solid var(--border); border-radius:12px; overflow:hidden;}
+  thead th{background:var(--accent); color:#fff; text-align:left; padding:14px 18px; font-size:13px; font-family:var(--mono); letter-spacing:.03em;}
+  tbody td{padding:16px 18px; border-top:1px solid var(--border); font-size:13.6px; color:var(--muted); background:var(--panel);}
+  tbody td:first-child{color:#fff; font-weight:500;}
+
+  /* ROADMAP radar-ish list */
+  .roadmap-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .road-card{border:1px solid var(--border); border-radius:12px; padding:24px 18px; background:var(--panel); position:relative;}
+  .road-card .tag{font-family:var(--mono); font-size:10px; color:var(--amber); text-transform:uppercase; letter-spacing:.08em;}
+  .road-card h3{font-size:15px; color:#fff; margin:10px 0 8px;}
+  .road-card p{font-size:12.6px; color:var(--muted);}
+
+  /* PHASES */
+  .phase-track{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; position:relative; margin-top:20px;}
+  .phase-track::before{content:""; position:absolute; top:20px; left:0; right:0; height:1px; background:var(--border);}
+  .phase{position:relative; padding-top:44px;}
+  .phase::before{content:""; position:absolute; top:14px; left:0; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--accent);}
+  .phase .tag{font-family:var(--mono); font-size:11px; color:var(--accent);}
+  .phase h3{font-size:17px; color:#fff; margin:8px 0 8px;}
+  .phase p{font-size:13.6px; color:var(--muted);}
+
+  /* TEAM / CTA */
+  .cta-panel{
+    border:1px solid var(--border-strong); border-radius:20px; padding:60px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(61,90,254,0.18), transparent 50%),
+      var(--panel);
+    display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center;
+  }
+  .team-list{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px;}
+  .team-chip{font-family:var(--mono); font-size:12px; border:1px solid var(--border-strong); padding:7px 13px; border-radius:100px; color:var(--muted);}
+
+  footer{padding:50px 0; text-align:center;}
+  footer p{font-family:var(--mono); font-size:12px; color:var(--muted-dim);}
+
+  @media(max-width:980px){
+    .hero-grid{grid-template-columns:1fr;}
+    .viewport{max-width:420px; margin:0 auto;}
+    .problem-grid,.feat-grid,.stack-grid,.roadmap-grid{grid-template-columns:repeat(2,1fr);}
+    .phase-track{grid-template-columns:1fr;}
+    .phase-track::before{display:none;}
+    .why-wrap{grid-template-columns:1fr;}
+    .cta-panel{grid-template-columns:1fr; padding:40px 26px;}
+    .nav-links, .nav-cta{display:none;}
+    .nav-toggle{display:flex;}
+    table{font-size:12px;}
+  }
+  @media(max-width:600px){
+    .problem-grid,.feat-grid,.stack-grid,.roadmap-grid{grid-template-columns:1fr;}
+    section{padding:70px 0;}
+    .wrap{padding:0 20px;}
+    .cta-panel{padding:32px 20px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="logo-mark"></span>SentinelAI</div>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#features">Platform</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#stack">Stack</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#team">Team</a>
+    </div>
+    <a href="#team" class="nav-cta">Get in touch →</a>
+    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap" style="border-bottom:1px solid var(--border);">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Zone 3 · Active Monitoring</span>
+        <h1>Surveillance that <span class="hl">never blinks.</span></h1>
+        <p class="lede">SentinelAI turns any existing CCTV feed into a real-time intrusion detection system — spotting unauthorized presence in restricted zones and alerting your team before damage is done.</p>
+        <div class="hero-actions">
+          <a href="#features" class="btn btn-primary">Explore the platform →</a>
+          <a href="#architecture" class="btn btn-ghost">See how it works</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>0</b><span>Cameras to replace</span></div>
+          <div class="hero-stat"><b>ms</b><span>Detection-to-alert latency</span></div>
+          <div class="hero-stat"><b>24/7</b><span>Unbroken monitoring</span></div>
+        </div>
+      </div>
+
+      <div class="viewport">
+        <div class="viewport-topbar">
+          <span>CAM_04 · WAREHOUSE_NORTH</span>
+          <span class="rec-dot">LIVE</span>
+        </div>
+        <div class="viewport-stage">
+          <div class="scan-line"></div>
+          <div class="zone-poly z1"><span class="zone-label">RESTRICTED ZONE</span></div>
+          <div class="bbox">
+            <span class="bbox-tag">PERSON · 0.94</span>
+          </div>
+          <div class="corner c1"></div>
+          <div class="corner c2"></div>
+          <div class="corner c3"></div>
+          <div class="corner c4"></div>
+          <div class="alert-toast">⚠ Intrusion detected — Zone 3 — 00:00:04 elapsed</div>
+        </div>
+        <div class="viewport-footer">
+          <span>YOLOv8 · Frame 118,204</span>
+          <span>21.4 FPS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Problem</span>
+      <h2>Traditional CCTV fails due to<br>human limitations.</h2>
+      <p class="lede">The critical gap in modern security monitoring.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="num">01</div>
+        <div class="icon">◐</div>
+        <h3>Monitoring fatigue</h3>
+        <p>Security personnel cannot monitor dozens of feeds 24/7 without losing focus.</p>
+      </div>
+      <div class="problem-card">
+        <div class="num">02</div>
+        <div class="icon">△</div>
+        <h3>Missed events</h3>
+        <p>Critical intrusions often occur in the split seconds when a guard is distracted.</p>
+      </div>
+      <div class="problem-card">
+        <div class="num">03</div>
+        <div class="icon">▤</div>
+        <h3>Slow retrieval</h3>
+        <p>Manual footage review takes hours, often starting only after the damage is done.</p>
+      </div>
+      <div class="problem-card">
+        <div class="num">04</div>
+        <div class="icon">◷</div>
+        <h3>Delayed response</h3>
+        <p>Every second spent identifying a threat manually increases the risk to safety.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Platform</span>
+      <h2>SentinelAI delivers automated<br>threat detection.</h2>
+      <p class="lede">A real-time response engine built for restricted zones.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="icon">◉</div>
+        <h3>Live surveillance</h3>
+        <p>Constant AI-assisted monitoring across all feeds simultaneously.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">⛒</div>
+        <h3>Zone restriction</h3>
+        <p>Instant identification of unauthorized presence in custom-defined high-risk areas.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">◭</div>
+        <h3>Instant alerts</h3>
+        <p>Immediate notification triggers to ensure zero delay in emergency response.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">▥</div>
+        <h3>Automated logging</h3>
+        <p>Every incident captured with a timestamp and screenshot for instant evidence.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">▦</div>
+        <h3>Web monitoring</h3>
+        <p>A centralized dashboard provides a single source of truth for security teams.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Architecture</span>
+      <h2>A streamlined modular pipeline<br>for low latency.</h2>
+      <p class="lede">From raw video to actionable intelligence in milliseconds.</p>
+    </div>
+    <div class="pipeline">
+      <div class="stage"><div class="stage-num">01</div><div class="stage-bar"></div><h3>Camera / Webcam</h3><p>Raw video ingest via standard hardware.</p></div>
+      <div class="stage"><div class="stage-num">02</div><div class="stage-bar"></div><h3>OpenCV processing</h3><p>Frame optimization and initial image handling.</p></div>
+      <div class="stage"><div class="stage-num">03</div><div class="stage-bar"></div><h3>YOLOv8 detection</h3><p>High-speed object classification and bounding.</p></div>
+      <div class="stage"><div class="stage-num">04</div><div class="stage-bar"></div><h3>Rule engine</h3><p>Validating detections against restricted zone coordinates.</p></div>
+      <div class="stage"><div class="stage-num">05</div><div class="stage-bar"></div><h3>Alert engine</h3><p>Triggering system notifications and recording incidents.</p></div>
+      <div class="stage"><div class="stage-num">06</div><div class="stage-bar"></div><h3>Unified dashboard</h3><p>Secure SQLite storage synced to a web-based UI.</p></div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Tech stack</span>
+      <h2>Built on a high-performance stack.</h2>
+      <p class="lede">Industry-leading tools for computer vision and deployment.</p>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-card"><h3>Core vision</h3><p>Python + OpenCV for flexible image manipulation.</p></div>
+      <div class="stack-card"><h3>AI model</h3><p>YOLOv8 for state-of-the-art real-time object detection accuracy.</p></div>
+      <div class="stack-card"><h3>Backend</h3><p>Flask provides a lightweight, scalable server-side architecture.</p></div>
+      <div class="stack-card"><h3>Data &amp; UI</h3><p>SQLite for reliable logging, HTML5 / CSS3 / JS for the frontend.</p></div>
+      <div class="stack-card"><h3>DevOps</h3><p>Managed via Git / GitHub for continuous integration and collaboration.</p></div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="wrap">
+    <div class="why-wrap">
+      <div>
+        <span class="eyebrow">Why SentinelAI</span>
+        <h2>Innovation through cost-effective intelligence.</h2>
+        <p class="lede">Why SentinelAI stands out in the surveillance market.</p>
+      </div>
+      <ul class="why-list">
+        <li><span class="dot"></span><div><h3>AI-assisted precision</h3><p>Reduces false positives by focusing on specific object classes.</p></div></li>
+        <li><span class="dot"></span><div><h3>Dynamic zones</h3><p>Users can draw restricted zones directly onto the camera feed.</p></div></li>
+        <li><span class="dot"></span><div><h3>Automated evidence</h3><p>Zero-effort incident logging with high-resolution visual proof.</p></div></li>
+        <li><span class="dot"></span><div><h3>Infrastructure agnostic</h3><p>Works with existing CCTV cameras, avoiding hardware upgrades.</p></div></li>
+        <li><span class="dot"></span><div><h3>Centralized hub</h3><p>A unified monitoring experience accessible from any browser.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ANALYTICS TABLE -->
+  <section class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Analytics</span>
+      <h2>Smart analytics powered by real-time data.</h2>
+      <p class="lede">Visualizing security trends and incident history.</p>
+    </div>
+    <table>
+      <thead><tr><th>Feature</th><th>Functionality</th></tr></thead>
+      <tbody>
+        <tr><td>Live monitor</td><td>Real-time feed with active bounding boxes</td></tr>
+        <tr><td>History log</td><td>Searchable database of all past intrusions</td></tr>
+        <tr><td>Trend reports</td><td>Time-based analytics showing peak activity</td></tr>
+        <tr><td>Event stats</td><td>Daily and weekly security performance metrics</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Roadmap</span>
+      <h2>Advancing behavioral intelligence.</h2>
+      <p class="lede">Future-proofing security through advanced AI features.</p>
+    </div>
+    <div class="roadmap-grid">
+      <div class="road-card"><span class="tag">Next</span><h3>Smart severity</h3><p>Distinguish animal vs. human presence.</p></div>
+      <div class="road-card"><span class="tag">Next</span><h3>Behavior</h3><p>Detect suspicious movement patterns.</p></div>
+      <div class="road-card"><span class="tag">Later</span><h3>Auth. recognition</h3><p>Whitelist known personnel automatically.</p></div>
+      <div class="road-card"><span class="tag">Later</span><h3>Edge AI</h3><p>Low-latency, on-camera compute.</p></div>
+      <div class="road-card"><span class="tag">Later</span><h3>Mobile</h3><p>Native push notifications on the go.</p></div>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <section class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Execution</span>
+      <h2>A three-phase sprint toward deployment.</h2>
+      <p class="lede">Execution roadmap from research to production.</p>
+    </div>
+    <div class="phase-track">
+      <div class="phase"><span class="tag">Phase 1</span><h3>Foundation</h3><p>Market research, technology validation, and custom dataset preparation for YOLO training.</p></div>
+      <div class="phase"><span class="tag">Phase 2</span><h3>Integration</h3><p>Development of the core AI model, Flask backend, and the initial web dashboard UI.</p></div>
+      <div class="phase"><span class="tag">Phase 3</span><h3>Deployment</h3><p>Comprehensive prototype testing in real-world environments, followed by final evaluation.</p></div>
+    </div>
+  </section>
+
+  <!-- TEAM / CTA -->
+  <section id="team" class="wrap" style="border-bottom:none;">
+    <div class="cta-panel">
+      <div>
+        <span class="eyebrow">Team</span>
+        <h2 style="margin-top:16px;">Transforming surveillance into proactive AI security.</h2>
+        <p class="lede">Engineering-led development focused on high-accuracy vision. Setting the new standard for AI-assisted security.</p>
+        <div class="team-list">
+          <span class="team-chip">Harshini B M</span>
+          <span class="team-chip">Subhashree P</span>
+          <span class="team-chip">Nithish S G</span>
+          <span class="team-chip">Naveen T V</span>
+          <span class="team-chip">Rithik Prathaap N J</span>
+          <span class="team-chip">Aravindhan G</span>
+        </div>
+      </div>
+      <div class="viewport" style="aspect-ratio:1/1;">
+        <div class="viewport-topbar"><span>SYS_STATUS</span><span class="rec-dot">ARMED</span></div>
+        <div class="viewport-stage">
+          <div class="scan-line"></div>
+          <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+        </div>
+        <div class="viewport-footer"><span>All zones nominal</span><span>0 active alerts</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>SENTINELAI — AI-POWERED SMART SURVEILLANCE &amp; INTRUSION ALERT SYSTEM</p>
+</footer>
+
+</body>
+</html>
