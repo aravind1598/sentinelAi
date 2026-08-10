@@ -808,27 +808,66 @@ spy();
   let lastInferenceAt = 0;
   const INFER_INTERVAL_MS = 300; // throttle inference
 
-  // Labels that count as a phone / sharp object / person for this security-demo framing.
+  // Labels for this security-demo framing.
   // Real firearm detection is NOT reliable with a lightweight in-browser model, so we
   // do not claim to detect "weapons" generically — only what the model can actually see.
+  // NOTE: the model only knows these 80 fixed categories. Objects outside this list
+  // (ID cards, chargers, pens, keys, etc.) have no matching class — rather than force
+  // a wrong specific guess, anything not in this map (or a low-confidence confusable
+  // class) is shown as "Unrecognized object" instead of a made-up name.
   const LABEL_MAP = {
-    'cell phone': { display: 'Mobile phone', severity: 'MEDIUM' },
-    'knife':      { display: 'Sharp object (knife)', severity: 'HIGH' },
-    'scissors':   { display: 'Sharp object (scissors)', severity: 'MEDIUM' },
-    'person':     { display: 'Person', severity: 'LOW' },
-    'backpack':   { display: 'Backpack', severity: 'LOW' },
-    'handbag':    { display: 'Bag', severity: 'LOW' },
-    'suitcase':   { display: 'Suitcase', severity: 'LOW' },
-    'laptop':     { display: 'Laptop', severity: 'LOW' },
-    'bottle':     { display: 'Bottle', severity: 'LOW' }
+    'person': {display:'Person', severity:'LOW'}, 'bicycle': {display:'Bicycle', severity:'LOW'},
+    'car': {display:'Car', severity:'LOW'}, 'motorcycle': {display:'Motorcycle', severity:'LOW'},
+    'airplane': {display:'Airplane', severity:'LOW'}, 'bus': {display:'Bus', severity:'LOW'},
+    'train': {display:'Train', severity:'LOW'}, 'truck': {display:'Truck', severity:'LOW'},
+    'boat': {display:'Boat', severity:'LOW'}, 'traffic light': {display:'Traffic light', severity:'LOW'},
+    'fire hydrant': {display:'Fire hydrant', severity:'LOW'}, 'stop sign': {display:'Stop sign', severity:'LOW'},
+    'parking meter': {display:'Parking meter', severity:'LOW'}, 'bench': {display:'Bench', severity:'LOW'},
+    'bird': {display:'Bird', severity:'LOW'}, 'cat': {display:'Cat', severity:'LOW'}, 'dog': {display:'Dog', severity:'LOW'},
+    'horse': {display:'Horse', severity:'LOW'}, 'sheep': {display:'Sheep', severity:'LOW'}, 'cow': {display:'Cow', severity:'LOW'},
+    'elephant': {display:'Elephant', severity:'LOW'}, 'bear': {display:'Bear', severity:'LOW'}, 'zebra': {display:'Zebra', severity:'LOW'},
+    'giraffe': {display:'Giraffe', severity:'LOW'}, 'backpack': {display:'Backpack', severity:'LOW'},
+    'umbrella': {display:'Umbrella', severity:'LOW'}, 'handbag': {display:'Bag', severity:'LOW'},
+    'tie': {display:'Tie', severity:'LOW', confusable:true}, 'suitcase': {display:'Suitcase', severity:'LOW'},
+    'frisbee': {display:'Frisbee', severity:'LOW', confusable:true}, 'skis': {display:'Skis', severity:'LOW', confusable:true},
+    'snowboard': {display:'Snowboard', severity:'LOW', confusable:true}, 'sports ball': {display:'Ball', severity:'LOW'},
+    'kite': {display:'Kite', severity:'LOW', confusable:true}, 'baseball bat': {display:'Baseball bat', severity:'MEDIUM', confusable:true},
+    'baseball glove': {display:'Glove', severity:'LOW'}, 'skateboard': {display:'Skateboard', severity:'LOW'},
+    'surfboard': {display:'Surfboard', severity:'LOW', confusable:true}, 'tennis racket': {display:'Tennis racket', severity:'LOW'},
+    'bottle': {display:'Bottle', severity:'LOW'}, 'wine glass': {display:'Glass', severity:'LOW'}, 'cup': {display:'Cup', severity:'LOW'},
+    'fork': {display:'Fork', severity:'LOW'}, 'knife': {display:'Sharp object (knife)', severity:'HIGH'},
+    'spoon': {display:'Spoon', severity:'LOW'}, 'bowl': {display:'Bowl', severity:'LOW'}, 'banana': {display:'Banana', severity:'LOW'},
+    'apple': {display:'Apple', severity:'LOW'}, 'sandwich': {display:'Sandwich', severity:'LOW'}, 'orange': {display:'Orange', severity:'LOW'},
+    'broccoli': {display:'Broccoli', severity:'LOW'}, 'carrot': {display:'Carrot', severity:'LOW'}, 'hot dog': {display:'Hot dog', severity:'LOW'},
+    'pizza': {display:'Pizza', severity:'LOW'}, 'donut': {display:'Donut', severity:'LOW'}, 'cake': {display:'Cake', severity:'LOW'},
+    'chair': {display:'Chair', severity:'LOW'}, 'couch': {display:'Couch', severity:'LOW'}, 'potted plant': {display:'Plant', severity:'LOW'},
+    'bed': {display:'Bed', severity:'LOW'}, 'dining table': {display:'Table', severity:'LOW'}, 'toilet': {display:'Toilet', severity:'LOW'},
+    'tv': {display:'TV / monitor', severity:'LOW'}, 'laptop': {display:'Laptop', severity:'LOW'}, 'mouse': {display:'Mouse', severity:'LOW'},
+    'remote': {display:'Remote', severity:'LOW', confusable:true}, 'keyboard': {display:'Keyboard', severity:'LOW'},
+    'cell phone': {display:'Mobile phone', severity:'MEDIUM'}, 'microwave': {display:'Microwave', severity:'LOW'},
+    'oven': {display:'Oven', severity:'LOW'}, 'toaster': {display:'Toaster', severity:'LOW'}, 'sink': {display:'Sink', severity:'LOW'},
+    'refrigerator': {display:'Refrigerator', severity:'LOW'}, 'book': {display:'Book', severity:'LOW'}, 'clock': {display:'Clock', severity:'LOW'},
+    'vase': {display:'Vase', severity:'LOW'}, 'scissors': {display:'Sharp object (scissors)', severity:'MEDIUM'},
+    'teddy bear': {display:'Teddy bear', severity:'LOW'}, 'hair drier': {display:'Hair dryer', severity:'LOW'},
+    'toothbrush': {display:'Toothbrush', severity:'LOW'}
   };
+  const UNRECOGNIZED = {display:'Unrecognized object', severity:'LOW'};
+  const BASE_THRESHOLD = 0.58;
+  const CONFUSABLE_THRESHOLD = 0.78; // classes the model frequently mis-fires on (lanyards/ID cards -> "tie", pens/chargers -> "remote"/"kite" etc.)
+
+  function classify(p){
+    const info = LABEL_MAP[p.class];
+    if(!info) return UNRECOGNIZED;
+    if(info.confusable && p.score < CONFUSABLE_THRESHOLD) return UNRECOGNIZED;
+    return info;
+  }
 
   async function ensureModel(){
     if(cocoModel || modelLoading) return;
     modelLoading = true;
-    modelBanner.innerHTML = 'Object model: <b>loading…</b>';
+    modelBanner.innerHTML = 'Object model: <b>loading (higher-accuracy weights)…</b>';
     try{
-      cocoModel = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+      cocoModel = await cocoSsd.load({ base: 'mobilenet_v2' });
       modelBanner.innerHTML = 'Object model: <b>ready</b> — labels update live below';
     }catch(err){
       modelBanner.innerHTML = 'Object model: <b>failed to load</b> — check network access to cdn.jsdelivr.net / cdnjs.cloudflare.com';
@@ -840,7 +879,7 @@ spy();
     if(!cocoModel || !video || video.readyState < 2) return;
     try{
       const preds = await cocoModel.detect(video);
-      lastDetections = preds.filter(p => p.score > 0.5);
+      lastDetections = preds.filter(p => p.score > BASE_THRESHOLD);
     }catch(e){ /* skip a frame on transient errors */ }
   }
 
@@ -942,7 +981,7 @@ spy();
   function drawDetectionOverlay(){
     if(mode !== 'cam') return;
     lastDetections.forEach(p => {
-      const info = LABEL_MAP[p.class] || { display: p.class, severity: 'LOW' };
+      const info = classify(p);
       const [x,y,w,h] = p.bbox;
       const color = info.severity === 'HIGH' ? '#FF4D5E' : info.severity === 'MEDIUM' ? '#F5B942' : '#22D3A7';
       ctx.save();
@@ -965,17 +1004,17 @@ spy();
     let highestSeverity = 'LOW';
     const labels = [];
     lastDetections.forEach(p => {
-      const info = LABEL_MAP[p.class] || { display: p.class, severity: 'LOW' };
+      const info = classify(p);
       labels.push(info.display);
       if(info.severity === 'HIGH') highestSeverity = 'HIGH';
       else if(info.severity === 'MEDIUM' && highestSeverity !== 'HIGH') highestSeverity = 'MEDIUM';
     });
-    const flagged = lastDetections.some(p => p.class !== 'person' && LABEL_MAP[p.class]) || lastDetections.some(p => p.class === 'person');
+    const flagged = true; // any confident detection (recognized or not) is worth logging
     setAlert(flagged);
     if(flagged && now - lastAlertAt > 3500){
       lastAlertAt = now;
       const top = lastDetections.slice().sort((a,b)=>b.score-a.score)[0];
-      const info = LABEL_MAP[top.class] || { display: top.class, severity: 'LOW' };
+      const info = classify(top);
       logIncident({
         subject: info.display,
         confidence: top.score,
