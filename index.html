@@ -158,17 +158,22 @@ input[type=range]{width:100%; accent-color:var(--accent);}
 .modal-foot{padding:16px 22px 22px; font-family:var(--mono); font-size:11.5px; color:var(--muted-dim); border-top:1px solid var(--border);}
 .console-shell{ display:grid; grid-template-columns:1.6fr 1fr; border:1px solid var(--border-strong); border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); }
 .console-scene{ position:relative; aspect-ratio:4/3; overflow:hidden; background:#0c0f14; }
-.console-scene svg{position:absolute; inset:0; width:100%; height:100%;}
-.console-scene .scrim{position:absolute; inset:0; background:linear-gradient(180deg, rgba(4,6,10,0.55) 0%, rgba(4,6,10,0.05) 30%, rgba(4,6,10,0.1) 70%, rgba(4,6,10,0.65) 100%);}
-.cam-tag{ position:absolute; top:18px; left:18px; background:rgba(6,8,12,0.72); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 14px; font-family:var(--mono); color:#fff; }
+.console-scene canvas{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.console-scene svg.bg-art{position:absolute; inset:0; width:100%; height:100%;}
+.console-scene .scrim{position:absolute; inset:0; background:linear-gradient(180deg, rgba(4,6,10,0.55) 0%, rgba(4,6,10,0.05) 30%, rgba(4,6,10,0.1) 70%, rgba(4,6,10,0.65) 100%); pointer-events:none;}
+.cam-tag{ position:absolute; top:18px; left:18px; background:rgba(6,8,12,0.72); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 14px; font-family:var(--mono); color:#fff; z-index:3;}
 .cam-tag b{display:block; font-size:12.5px; letter-spacing:.04em;}
 .cam-tag span{display:block; font-size:10.5px; color:var(--muted); margin-top:4px;}
+.console-enable-btn{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:4; display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:12.5px; letter-spacing:.03em; color:var(--text); background:rgba(8,11,16,0.85); backdrop-filter:blur(6px); border:1px solid var(--border-strong); padding:12px 20px; border-radius:9px; cursor:pointer; transition:.2s; white-space:nowrap; }
+.console-enable-btn:hover{border-color:var(--accent); background:rgba(34,211,167,0.1); color:var(--text);}
+.console-enable-btn:disabled{opacity:.55; cursor:not-allowed;}
+.console-enable-btn.hidden{display:none;}
 .scan-box{position:absolute; border:1.5px solid var(--alert); box-shadow:0 0 16px rgba(255,77,94,0.45);}
 .scan-box .tag{ position:absolute; top:-22px; left:0; background:var(--alert); color:#fff; font-family:var(--mono); font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:4px; white-space:nowrap; }
 .box-face{top:8%; left:34%; width:26%; height:30%; animation:pulseBox 2.4s ease-in-out infinite;}
 .box-obj{top:64%; left:22%; width:15%; height:20%; animation:pulseBox 2.4s ease-in-out infinite .3s;}
 @keyframes pulseBox{0%,100%{box-shadow:0 0 10px rgba(255,77,94,0.3);} 50%{box-shadow:0 0 22px rgba(255,77,94,0.6);}}
-.scene-alert{ position:absolute; bottom:18px; left:18px; right:18px; max-width:280px; background:rgba(10,6,7,0.78); backdrop-filter:blur(6px); border:1px solid rgba(255,77,94,0.4); border-radius:10px; padding:12px 14px; display:flex; gap:10px; align-items:flex-start; }
+.scene-alert{ position:absolute; bottom:18px; left:18px; right:18px; max-width:280px; background:rgba(10,6,7,0.78); backdrop-filter:blur(6px); border:1px solid rgba(255,77,94,0.4); border-radius:10px; padding:12px 14px; display:flex; gap:10px; align-items:flex-start; z-index:3;}
 .scene-alert svg{width:18px; height:18px; color:var(--alert); flex-shrink:0; margin-top:1px;}
 .scene-alert b{display:block; font-size:13px; color:var(--text);}
 .scene-alert span{display:block; font-size:11.5px; color:var(--muted); margin-top:2px; font-family:var(--mono);}
@@ -468,7 +473,7 @@ SIM_CAM_01 · switch to camera for real object ID, or click-drag on the frame to
 <div class="section-head">
 <span class="eyebrow">Threat console</span>
 <h2>What your security desk sees<br>the moment a rule fires.</h2>
-<p class="lede">Every flagged frame is pushed to a single console: identification, confidence, location and a one-tap dispatch — so the operator reacts in seconds, not minutes.</p>
+<p class="lede">Every flagged frame is pushed to a single console: identification, confidence, location and a one-tap dispatch — so the operator reacts in seconds, not minutes. Enable the camera below to see it detect a real person live, the same engine as the demo above.</p>
 </div>
 <div class="console-shell">
 <div class="console-scene" id="consoleScene">
@@ -686,23 +691,77 @@ spy();
     const opts = {day:'2-digit', month:'short', year:'numeric'};
     dateEl.textContent = now.toLocaleDateString(undefined, opts) + ' · ' + now.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'});
   }
-  const dispatchBtn = document.getElementById('alertSentBtn');
-  const footerIcons = document.querySelectorAll('.footer-icon');
-  if(dispatchBtn){
-    dispatchBtn.addEventListener('click', () => {
-      dispatchBtn.textContent = 'Alert sent ✓';
-      dispatchBtn.classList.add('sent');
-      dispatchBtn.disabled = true;
-      footerIcons.forEach((el,i) => setTimeout(() => el.classList.add('pinged'), i*180));
-      setTimeout(() => {
-        dispatchBtn.textContent = 'Dispatch alert';
-        dispatchBtn.classList.remove('sent');
-        dispatchBtn.disabled = false;
-        footerIcons.forEach(el => el.classList.remove('pinged'));
-      }, 4000);
-    });
-  }
 })();
+
+// Shared label map + severity classifier used by BOTH the demo section and the
+// console section, so the two panels agree on what a class name is called and
+// how risky it is. Kept honest: the model only knows 80 fixed COCO classes, so
+// anything outside that list (ID cards, chargers, keys, etc.) is reported as
+// "Unrecognized object" rather than guessing a scarier label.
+const SENTINEL_LABEL_MAP = {
+  'person': {display:'Person', severity:'LOW'}, 'bicycle': {display:'Bicycle', severity:'LOW'},
+  'car': {display:'Car', severity:'LOW'}, 'motorcycle': {display:'Motorcycle', severity:'LOW'},
+  'airplane': {display:'Airplane', severity:'LOW'}, 'bus': {display:'Bus', severity:'LOW'},
+  'train': {display:'Train', severity:'LOW'}, 'truck': {display:'Truck', severity:'LOW'},
+  'boat': {display:'Boat', severity:'LOW'}, 'traffic light': {display:'Traffic light', severity:'LOW'},
+  'fire hydrant': {display:'Fire hydrant', severity:'LOW'}, 'stop sign': {display:'Stop sign', severity:'LOW'},
+  'parking meter': {display:'Parking meter', severity:'LOW'}, 'bench': {display:'Bench', severity:'LOW'},
+  'bird': {display:'Bird', severity:'LOW'}, 'cat': {display:'Cat', severity:'LOW'}, 'dog': {display:'Dog', severity:'LOW'},
+  'horse': {display:'Horse', severity:'LOW'}, 'sheep': {display:'Sheep', severity:'LOW'}, 'cow': {display:'Cow', severity:'LOW'},
+  'elephant': {display:'Elephant', severity:'LOW'}, 'bear': {display:'Bear', severity:'LOW'}, 'zebra': {display:'Zebra', severity:'LOW'},
+  'giraffe': {display:'Giraffe', severity:'LOW'}, 'backpack': {display:'Backpack', severity:'LOW'},
+  'umbrella': {display:'Umbrella', severity:'LOW'}, 'handbag': {display:'Bag', severity:'LOW'},
+  'tie': {display:'Tie', severity:'LOW', confusable:true}, 'suitcase': {display:'Suitcase', severity:'LOW'},
+  'frisbee': {display:'Frisbee', severity:'LOW', confusable:true}, 'skis': {display:'Skis', severity:'LOW', confusable:true},
+  'snowboard': {display:'Snowboard', severity:'LOW', confusable:true}, 'sports ball': {display:'Ball', severity:'LOW'},
+  'kite': {display:'Kite', severity:'LOW', confusable:true}, 'baseball bat': {display:'Baseball bat', severity:'MEDIUM', confusable:true},
+  'baseball glove': {display:'Glove', severity:'LOW'}, 'skateboard': {display:'Skateboard', severity:'LOW'},
+  'surfboard': {display:'Surfboard', severity:'LOW', confusable:true}, 'tennis racket': {display:'Tennis racket', severity:'LOW'},
+  'bottle': {display:'Bottle', severity:'LOW'}, 'wine glass': {display:'Glass', severity:'LOW'}, 'cup': {display:'Cup', severity:'LOW'},
+  'fork': {display:'Fork', severity:'LOW'}, 'knife': {display:'Sharp object (knife)', severity:'HIGH'},
+  'spoon': {display:'Spoon', severity:'LOW'}, 'bowl': {display:'Bowl', severity:'LOW'}, 'banana': {display:'Banana', severity:'LOW'},
+  'apple': {display:'Apple', severity:'LOW'}, 'sandwich': {display:'Sandwich', severity:'LOW'}, 'orange': {display:'Orange', severity:'LOW'},
+  'broccoli': {display:'Broccoli', severity:'LOW'}, 'carrot': {display:'Carrot', severity:'LOW'}, 'hot dog': {display:'Hot dog', severity:'LOW'},
+  'pizza': {display:'Pizza', severity:'LOW'}, 'donut': {display:'Donut', severity:'LOW'}, 'cake': {display:'Cake', severity:'LOW'},
+  'chair': {display:'Chair', severity:'LOW'}, 'couch': {display:'Couch', severity:'LOW'}, 'potted plant': {display:'Plant', severity:'LOW'},
+  'bed': {display:'Bed', severity:'LOW'}, 'dining table': {display:'Table', severity:'LOW'}, 'toilet': {display:'Toilet', severity:'LOW'},
+  'tv': {display:'TV / monitor', severity:'LOW'}, 'laptop': {display:'Laptop', severity:'LOW'}, 'mouse': {display:'Mouse', severity:'LOW'},
+  'remote': {display:'Remote', severity:'LOW', confusable:true}, 'keyboard': {display:'Keyboard', severity:'LOW'},
+  'cell phone': {display:'Mobile phone', severity:'MEDIUM'}, 'microwave': {display:'Microwave', severity:'LOW'},
+  'oven': {display:'Oven', severity:'LOW'}, 'toaster': {display:'Toaster', severity:'LOW'}, 'sink': {display:'Sink', severity:'LOW'},
+  'refrigerator': {display:'Refrigerator', severity:'LOW'}, 'book': {display:'Book', severity:'LOW'}, 'clock': {display:'Clock', severity:'LOW'},
+  'vase': {display:'Vase', severity:'LOW'}, 'scissors': {display:'Sharp object (scissors)', severity:'MEDIUM'},
+  'teddy bear': {display:'Teddy bear', severity:'LOW'}, 'hair drier': {display:'Hair dryer', severity:'LOW'},
+  'toothbrush': {display:'Toothbrush', severity:'LOW'}
+};
+const SENTINEL_UNRECOGNIZED = {display:'Unrecognized object', severity:'LOW'};
+const SENTINEL_BASE_THRESHOLD = 0.58;
+const SENTINEL_CONFUSABLE_THRESHOLD = 0.78;
+function sentinelClassify(p){
+  const info = SENTINEL_LABEL_MAP[p.class];
+  if(!info) return SENTINEL_UNRECOGNIZED;
+  if(info.confusable && p.score < SENTINEL_CONFUSABLE_THRESHOLD) return SENTINEL_UNRECOGNIZED;
+  return info;
+}
+// One shared model instance + loader, reused by both the demo canvas and the
+// console canvas so the ~6MB of weights are only ever fetched once per page.
+let sentinelCocoModel = null;
+let sentinelModelLoadingPromise = null;
+function sentinelEnsureModel(onStatus){
+  if(sentinelCocoModel) return Promise.resolve(sentinelCocoModel);
+  if(sentinelModelLoadingPromise) return sentinelModelLoadingPromise;
+  if(onStatus) onStatus('loading');
+  sentinelModelLoadingPromise = cocoSsd.load({ base:'mobilenet_v2' }).then(m => {
+    sentinelCocoModel = m;
+    if(onStatus) onStatus('ready');
+    return m;
+  }).catch(err => {
+    sentinelModelLoadingPromise = null;
+    if(onStatus) onStatus('failed');
+    throw err;
+  });
+  return sentinelModelLoadingPromise;
+}
 
 (function(){
   const canvas = document.getElementById('demoCanvas');
@@ -780,84 +839,21 @@ spy();
   initSim();
 
   // ---- Real object detection (coco-ssd) for camera mode ----
-  let cocoModel = null;
-  let modelLoading = false;
   let lastDetections = [];
   let lastInferenceAt = 0;
   const INFER_INTERVAL_MS = 300; // throttle inference
 
-  // Labels for this security-demo framing.
-  // Real firearm detection is NOT reliable with a lightweight in-browser model, so we
-  // do not claim to detect "weapons" generically — only what the model can actually see.
-  // NOTE: the model only knows these 80 fixed categories. Objects outside this list
-  // (ID cards, chargers, pens, keys, etc.) have no matching class — rather than force
-  // a wrong specific guess, anything not in this map (or a low-confidence confusable
-  // class) is shown as "Unrecognized object" instead of a made-up name.
-  const LABEL_MAP = {
-    'person': {display:'Person', severity:'LOW'}, 'bicycle': {display:'Bicycle', severity:'LOW'},
-    'car': {display:'Car', severity:'LOW'}, 'motorcycle': {display:'Motorcycle', severity:'LOW'},
-    'airplane': {display:'Airplane', severity:'LOW'}, 'bus': {display:'Bus', severity:'LOW'},
-    'train': {display:'Train', severity:'LOW'}, 'truck': {display:'Truck', severity:'LOW'},
-    'boat': {display:'Boat', severity:'LOW'}, 'traffic light': {display:'Traffic light', severity:'LOW'},
-    'fire hydrant': {display:'Fire hydrant', severity:'LOW'}, 'stop sign': {display:'Stop sign', severity:'LOW'},
-    'parking meter': {display:'Parking meter', severity:'LOW'}, 'bench': {display:'Bench', severity:'LOW'},
-    'bird': {display:'Bird', severity:'LOW'}, 'cat': {display:'Cat', severity:'LOW'}, 'dog': {display:'Dog', severity:'LOW'},
-    'horse': {display:'Horse', severity:'LOW'}, 'sheep': {display:'Sheep', severity:'LOW'}, 'cow': {display:'Cow', severity:'LOW'},
-    'elephant': {display:'Elephant', severity:'LOW'}, 'bear': {display:'Bear', severity:'LOW'}, 'zebra': {display:'Zebra', severity:'LOW'},
-    'giraffe': {display:'Giraffe', severity:'LOW'}, 'backpack': {display:'Backpack', severity:'LOW'},
-    'umbrella': {display:'Umbrella', severity:'LOW'}, 'handbag': {display:'Bag', severity:'LOW'},
-    'tie': {display:'Tie', severity:'LOW', confusable:true}, 'suitcase': {display:'Suitcase', severity:'LOW'},
-    'frisbee': {display:'Frisbee', severity:'LOW', confusable:true}, 'skis': {display:'Skis', severity:'LOW', confusable:true},
-    'snowboard': {display:'Snowboard', severity:'LOW', confusable:true}, 'sports ball': {display:'Ball', severity:'LOW'},
-    'kite': {display:'Kite', severity:'LOW', confusable:true}, 'baseball bat': {display:'Baseball bat', severity:'MEDIUM', confusable:true},
-    'baseball glove': {display:'Glove', severity:'LOW'}, 'skateboard': {display:'Skateboard', severity:'LOW'},
-    'surfboard': {display:'Surfboard', severity:'LOW', confusable:true}, 'tennis racket': {display:'Tennis racket', severity:'LOW'},
-    'bottle': {display:'Bottle', severity:'LOW'}, 'wine glass': {display:'Glass', severity:'LOW'}, 'cup': {display:'Cup', severity:'LOW'},
-    'fork': {display:'Fork', severity:'LOW'}, 'knife': {display:'Sharp object (knife)', severity:'HIGH'},
-    'spoon': {display:'Spoon', severity:'LOW'}, 'bowl': {display:'Bowl', severity:'LOW'}, 'banana': {display:'Banana', severity:'LOW'},
-    'apple': {display:'Apple', severity:'LOW'}, 'sandwich': {display:'Sandwich', severity:'LOW'}, 'orange': {display:'Orange', severity:'LOW'},
-    'broccoli': {display:'Broccoli', severity:'LOW'}, 'carrot': {display:'Carrot', severity:'LOW'}, 'hot dog': {display:'Hot dog', severity:'LOW'},
-    'pizza': {display:'Pizza', severity:'LOW'}, 'donut': {display:'Donut', severity:'LOW'}, 'cake': {display:'Cake', severity:'LOW'},
-    'chair': {display:'Chair', severity:'LOW'}, 'couch': {display:'Couch', severity:'LOW'}, 'potted plant': {display:'Plant', severity:'LOW'},
-    'bed': {display:'Bed', severity:'LOW'}, 'dining table': {display:'Table', severity:'LOW'}, 'toilet': {display:'Toilet', severity:'LOW'},
-    'tv': {display:'TV / monitor', severity:'LOW'}, 'laptop': {display:'Laptop', severity:'LOW'}, 'mouse': {display:'Mouse', severity:'LOW'},
-    'remote': {display:'Remote', severity:'LOW', confusable:true}, 'keyboard': {display:'Keyboard', severity:'LOW'},
-    'cell phone': {display:'Mobile phone', severity:'MEDIUM'}, 'microwave': {display:'Microwave', severity:'LOW'},
-    'oven': {display:'Oven', severity:'LOW'}, 'toaster': {display:'Toaster', severity:'LOW'}, 'sink': {display:'Sink', severity:'LOW'},
-    'refrigerator': {display:'Refrigerator', severity:'LOW'}, 'book': {display:'Book', severity:'LOW'}, 'clock': {display:'Clock', severity:'LOW'},
-    'vase': {display:'Vase', severity:'LOW'}, 'scissors': {display:'Sharp object (scissors)', severity:'MEDIUM'},
-    'teddy bear': {display:'Teddy bear', severity:'LOW'}, 'hair drier': {display:'Hair dryer', severity:'LOW'},
-    'toothbrush': {display:'Toothbrush', severity:'LOW'}
-  };
-  const UNRECOGNIZED = {display:'Unrecognized object', severity:'LOW'};
-  const BASE_THRESHOLD = 0.58;
-  const CONFUSABLE_THRESHOLD = 0.78; // classes the model frequently mis-fires on (lanyards/ID cards -> "tie", pens/chargers -> "remote"/"kite" etc.)
-
-  function classify(p){
-    const info = LABEL_MAP[p.class];
-    if(!info) return UNRECOGNIZED;
-    if(info.confusable && p.score < CONFUSABLE_THRESHOLD) return UNRECOGNIZED;
-    return info;
-  }
-
-  async function ensureModel(){
-    if(cocoModel || modelLoading) return;
-    modelLoading = true;
-    modelBanner.innerHTML = 'Object model: <b>loading (higher-accuracy weights)…</b>';
-    try{
-      cocoModel = await cocoSsd.load({ base: 'mobilenet_v2' });
-      modelBanner.innerHTML = 'Object model: <b>ready</b> — labels update live below';
-    }catch(err){
-      modelBanner.innerHTML = 'Object model: <b>failed to load</b> — check network access to cdn.jsdelivr.net / cdnjs.cloudflare.com';
-    }
-    modelLoading = false;
+  function refreshModelBanner(status){
+    if(status === 'loading') modelBanner.innerHTML = 'Object model: <b>loading (higher-accuracy weights)…</b>';
+    else if(status === 'ready') modelBanner.innerHTML = 'Object model: <b>ready</b> — labels update live below';
+    else if(status === 'failed') modelBanner.innerHTML = 'Object model: <b>failed to load</b> — check network access to cdn.jsdelivr.net / cdnjs.cloudflare.com';
   }
 
   async function runDetection(){
-    if(!cocoModel || !video || video.readyState < 2) return;
+    if(!sentinelCocoModel || !video || video.readyState < 2) return;
     try{
-      const preds = await cocoModel.detect(video);
-      lastDetections = preds.filter(p => p.score > BASE_THRESHOLD);
+      const preds = await sentinelCocoModel.detect(video);
+      lastDetections = preds.filter(p => p.score > SENTINEL_BASE_THRESHOLD);
     }catch(e){ /* skip a frame on transient errors */ }
   }
 
@@ -872,7 +868,7 @@ spy();
       mode = 'cam';
       btnCam.classList.add('active');
       btnSim.classList.remove('active');
-      ensureModel();
+      sentinelEnsureModel(refreshModelBanner);
     }catch(err){
       alert('Camera unavailable or permission denied — staying on the simulated feed.');
     }
@@ -892,7 +888,6 @@ spy();
   let incidents = 0;
   let startTime = Date.now();
   let frameCount = 0, lastFpsCheck = Date.now();
-  const seenThisSession = new Set();
 
   function beep(){
     try{
@@ -959,7 +954,7 @@ spy();
   function drawDetectionOverlay(){
     if(mode !== 'cam') return;
     lastDetections.forEach(p => {
-      const info = classify(p);
+      const info = sentinelClassify(p);
       const [x,y,w,h] = p.bbox;
       const color = info.severity === 'HIGH' ? '#FF4D5E' : info.severity === 'MEDIUM' ? '#F5B942' : '#22D3A7';
       ctx.save();
@@ -982,7 +977,7 @@ spy();
     let highestSeverity = 'LOW';
     const labels = [];
     lastDetections.forEach(p => {
-      const info = classify(p);
+      const info = sentinelClassify(p);
       labels.push(info.display);
       if(info.severity === 'HIGH') highestSeverity = 'HIGH';
       else if(info.severity === 'MEDIUM' && highestSeverity !== 'HIGH') highestSeverity = 'MEDIUM';
@@ -992,7 +987,7 @@ spy();
     if(flagged && now - lastAlertAt > 3500){
       lastAlertAt = now;
       const top = lastDetections.slice().sort((a,b)=>b.score-a.score)[0];
-      const info = classify(top);
+      const info = sentinelClassify(top);
       logIncident({
         subject: info.display,
         confidence: top.score,
@@ -1012,7 +1007,7 @@ spy();
 
     if(mode === 'cam' && video && video.readyState >= 2){
       ctx.drawImage(video, 0, 0, W, H);
-      if(cocoModel && now - lastInferenceAt > INFER_INTERVAL_MS){
+      if(sentinelCocoModel && now - lastInferenceAt > INFER_INTERVAL_MS){
         lastInferenceAt = now;
         runDetection().then(() => processCameraDetections(Date.now()));
       }
@@ -1066,6 +1061,208 @@ spy();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+})();
+
+// ---- Threat console: real camera-driven detection panel ----
+(function(){
+  const scene = document.getElementById('consoleScene');
+  const canvas = document.getElementById('consoleCanvas');
+  const ctx = canvas.getContext('2d');
+  const enableBtn = document.getElementById('consoleEnableBtn');
+  const riskBadge = document.getElementById('consoleRiskBadge');
+  const personCard = document.getElementById('consolePersonCard');
+  const personConf = document.getElementById('consolePersonConf');
+  const objectCard = document.getElementById('consoleObjectCard');
+  const objConf = document.getElementById('consoleObjConf');
+  const objType = document.getElementById('consoleObjType');
+  const idleCard = document.getElementById('consoleIdleCard');
+  const sceneAlert = document.getElementById('consoleSceneAlert');
+  const alertTitle = document.getElementById('consoleAlertTitle');
+  const alertConf = document.getElementById('consoleAlertConf');
+
+  if(!scene || !canvas || !enableBtn) return;
+
+  let W = 640, H = 480;
+  function resize(){
+    const rect = scene.getBoundingClientRect();
+    W = canvas.width = Math.max(320, Math.floor(rect.width));
+    H = canvas.height = Math.max(240, Math.floor(rect.height));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let video = null, stream = null;
+  let lastDetections = [];
+  let lastInferenceAt = 0;
+  const INFER_INTERVAL_MS = 280;
+  let running = false;
+
+  function setRisk(state){
+    // state: 'off' | 'clear' | 'medium' | 'high'
+    riskBadge.classList.remove('risk-badge');
+    if(state === 'off'){
+      riskBadge.style.color = 'var(--muted-dim)';
+      riskBadge.innerHTML = '<span></span>CAMERA OFF';
+      riskBadge.classList.remove('risk-badge');
+    } else if(state === 'clear'){
+      riskBadge.style.color = 'var(--signal)';
+      riskBadge.innerHTML = '<span></span>CLEAR';
+    } else if(state === 'medium'){
+      riskBadge.classList.add('risk-badge');
+      riskBadge.style.color = 'var(--amber)';
+      riskBadge.innerHTML = '<span></span>ELEVATED';
+    } else {
+      riskBadge.classList.add('risk-badge');
+      riskBadge.style.color = '';
+      riskBadge.innerHTML = '<span></span>HIGH RISK';
+    }
+  }
+
+  async function enableConsoleCamera(){
+    enableBtn.disabled = true;
+    enableBtn.textContent = 'Requesting camera…';
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+      video = document.createElement('video');
+      video.srcObject = stream;
+      video.muted = true;
+      video.playsInline = true;
+      await video.play();
+      enableBtn.classList.add('hidden');
+      idleCard.querySelector('.rec').textContent = 'Loading model…';
+      idleCard.querySelector('div[style]').textContent = 'Downloading the on-device detection model.';
+      setRisk('clear');
+      await sentinelEnsureModel();
+      idleCard.style.display = 'none';
+      running = true;
+      requestAnimationFrame(consoleTick);
+    }catch(err){
+      enableBtn.disabled = false;
+      enableBtn.textContent = 'Camera unavailable — retry';
+      alert('Camera unavailable or permission denied.');
+    }
+  }
+  enableBtn.addEventListener('click', enableConsoleCamera);
+
+  function drawOverlay(){
+    lastDetections.forEach(p => {
+      const info = sentinelClassify(p);
+      const [x,y,w,h] = p.bbox;
+      const color = info.severity === 'HIGH' ? '#FF4D5E' : info.severity === 'MEDIUM' ? '#F5B942' : '#22D3A7';
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.shadowColor = color; ctx.shadowBlur = 10;
+      ctx.strokeRect(x,y,w,h);
+      ctx.shadowBlur = 0;
+      const label = `${info.display} · ${(p.score*100).toFixed(0)}%`;
+      ctx.font = '11px JetBrains Mono, monospace';
+      const tw = ctx.measureText(label).width + 10;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, Math.max(0,y-18), tw, 18);
+      ctx.fillStyle = '#04150F';
+      ctx.fillText(label, x+5, Math.max(12,y-5));
+      ctx.restore();
+    });
+  }
+
+  function updatePanel(){
+    if(!lastDetections.length){
+      personCard.style.display = 'none';
+      objectCard.style.display = 'none';
+      sceneAlert.style.display = 'none';
+      setRisk('clear');
+      return;
+    }
+    const classified = lastDetections.map(p => ({p, info: sentinelClassify(p)}));
+    const person = classified.find(c => c.p.class === 'person');
+    const topNonPerson = classified.filter(c => c.p.class !== 'person').sort((a,b)=>b.p.score-a.p.score)[0];
+    const highestSeverity = classified.reduce((acc,c) => {
+      if(c.info.severity === 'HIGH') return 'HIGH';
+      if(c.info.severity === 'MEDIUM' && acc !== 'HIGH') return 'MEDIUM';
+      return acc;
+    }, 'LOW');
+
+    if(person){
+      personCard.style.display = '';
+      personConf.textContent = (person.p.score*100).toFixed(1) + '%';
+    } else {
+      personCard.style.display = 'none';
+    }
+
+    if(topNonPerson){
+      objectCard.style.display = '';
+      objConf.textContent = (topNonPerson.p.score*100).toFixed(1) + '%';
+      objType.textContent = topNonPerson.info.display;
+    } else {
+      objectCard.style.display = 'none';
+    }
+
+    setRisk(highestSeverity === 'HIGH' ? 'high' : highestSeverity === 'MEDIUM' ? 'medium' : 'clear');
+
+    if(highestSeverity !== 'LOW'){
+      sceneAlert.style.display = 'flex';
+      const worst = classified.slice().sort((a,b)=>{
+        const rank = s => s==='HIGH'?2:s==='MEDIUM'?1:0;
+        return rank(b.info.severity) - rank(a.info.severity);
+      })[0];
+      alertTitle.textContent = `Alert · ${worst.info.display} flagged`;
+      alertConf.textContent = 'Confidence: ' + (worst.p.score*100).toFixed(1) + '%';
+    } else if(person){
+      sceneAlert.style.display = 'flex';
+      alertTitle.textContent = 'Alert · Person in frame';
+      alertConf.textContent = 'Confidence: ' + (person.p.score*100).toFixed(1) + '%';
+    } else {
+      sceneAlert.style.display = 'none';
+    }
+  }
+
+  async function runConsoleDetection(){
+    if(!sentinelCocoModel || !video || video.readyState < 2) return;
+    try{
+      const preds = await sentinelCocoModel.detect(video);
+      lastDetections = preds.filter(p => p.score > SENTINEL_BASE_THRESHOLD);
+    }catch(e){ /* skip a frame */ }
+  }
+
+  function consoleTick(){
+    if(!running) return;
+    if(video && video.readyState >= 2){
+      // mirror the feed horizontally (front camera) for a natural preview
+      ctx.save();
+      ctx.translate(W, 0); ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, W, H);
+      ctx.restore();
+      const now = Date.now();
+      if(now - lastInferenceAt > INFER_INTERVAL_MS){
+        lastInferenceAt = now;
+        runConsoleDetection().then(updatePanel);
+      }
+      // overlay boxes need the same mirrored coordinate space
+      ctx.save();
+      ctx.translate(W, 0); ctx.scale(-1, 1);
+      drawOverlay();
+      ctx.restore();
+    }
+    requestAnimationFrame(consoleTick);
+  }
+})();
+
+(function(){
+  const dispatchBtn = document.getElementById('alertSentBtn');
+  const footerIcons = document.querySelectorAll('.footer-icon');
+  if(dispatchBtn){
+    dispatchBtn.addEventListener('click', () => {
+      dispatchBtn.textContent = 'Alert sent ✓';
+      dispatchBtn.classList.add('sent');
+      dispatchBtn.disabled = true;
+      footerIcons.forEach((el,i) => setTimeout(() => el.classList.add('pinged'), i*180));
+      setTimeout(() => {
+        dispatchBtn.textContent = 'Dispatch alert';
+        dispatchBtn.classList.remove('sent');
+        dispatchBtn.disabled = false;
+        footerIcons.forEach(el => el.classList.remove('pinged'));
+      }, 4000);
+    });
+  }
 })();
 </script>
 </body>
