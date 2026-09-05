@@ -159,6 +159,7 @@ a{color:inherit;}
 .det-box{position:absolute;border:1.5px solid var(--crit);border-radius:2px;}
 .det-label{position:absolute;font-family:var(--mono);font-size:9px;background:var(--crit);color:#000;padding:1px 4px;font-weight:700;white-space:nowrap;}
 .cam-offline-x{color:var(--dim);font-family:var(--mono);font-size:12px;}
+.cam-live-canvas{width:100%;height:100%;display:block;background:#04060a;}
 .cam-info{padding:12px 14px;}
 .cam-info-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
 .cam-id{font-family:var(--mono);font-size:11.5px;font-weight:600;}
@@ -360,6 +361,9 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
 <div class="toast-stack" id="toastStack"></div>
 <div id="modalRoot"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow/4.20.0/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
 <script>
 /* =========================================================================
    SENTINEL AI — client-side prototype
@@ -800,16 +804,18 @@ function renderCamGrid(){
   const el = document.getElementById('camGrid');
   if(!el) return;
   el.innerHTML = CAMERAS.map(c=>{
-    if(!c.online){
-      return `<div class="cam-card"><div class="cam-feed"><div class="cam-offline-x">◼ OFFLINE</div></div>
+    const live = LIVE_SOURCES[c.id];
+    if(!c.online && !live){
+      return `<div class="cam-card" onclick="openCameraModal('${c.id}')"><div class="cam-feed"><div class="cam-offline-x">◼ OFFLINE — click to connect a real feed</div></div>
         <div class="cam-info"><div class="cam-info-top"><span class="cam-id">${c.id}</span><span class="badge neutral">Offline</span></div><div class="cam-loc">${c.location}</div></div></div>`;
     }
     const alerting = c.detection==='Potentially Dangerous Object';
     return `<div class="cam-card ${alerting?'alert':''}" onclick="openCameraModal('${c.id}')">
       <div class="cam-feed">
+        ${live ? `<canvas class="cam-live-canvas" id="livecanvas-${c.id}"></canvas><span class="badge crit" style="position:absolute;top:8px;left:8px;z-index:2;">● LIVE</span>` : `
         <div class="cam-feed-noise"></div><div class="scan"></div>
         <svg class="cam-silhouette" viewBox="0 0 24 40" fill="none" stroke="#3A4557" stroke-width="1.6"><circle cx="12" cy="7" r="5"/><path d="M4 39v-9a8 8 0 0116 0v9"/></svg>
-        ${alerting?`<div class="det-box" style="left:35%;top:15%;width:34%;height:70%;"></div><div class="det-label" style="left:35%;top:10%;">OBJECT ${c.confidence||91}%</div>`:''}
+        ${alerting?`<div class="det-box" style="left:35%;top:15%;width:34%;height:70%;"></div><div class="det-label" style="left:35%;top:10%;">OBJECT ${c.confidence||91}%</div>`:''}`}
       </div>
       <div class="cam-info">
         <div class="cam-info-top"><span class="cam-id">${c.id}</span>${alerting?'<span class="badge crit">Alert</span>':'<span class="badge ok">Nominal</span>'}</div>
@@ -822,12 +828,30 @@ function renderCamGrid(){
 
 function openCameraModal(id){
   const c = CAMERAS.find(x=>x.id===id);
+  const live = LIVE_SOURCES[id];
+  const connectUi = live ? `
+    <div style="margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--panel-raised);">
+      <div class="factor-row"><span>Real feed</span><span class="badge crit">Connected (${live.type})</span></div>
+      <button class="qa-btn dismiss" style="margin-top:8px;" onclick="disconnectLiveCamera('${id}')">Disconnect real feed</button>
+    </div>` : `
+    <div style="margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--panel-raised);">
+      <div class="factor-row"><span style="font-weight:600;color:var(--text);">Connect a real camera to this slot</span></div>
+      <button class="qa-btn verify" style="margin-top:8px;width:100%;justify-content:center;" onclick="connectWebcamToCamera('${id}')">Use my webcam</button>
+      <div style="margin-top:12px;font-size:11px;color:var(--dim);">— or connect a CCTV feed via MediaMTX —</div>
+      <label style="display:block;font-size:11px;color:var(--muted);margin-top:8px;">Camera IP address</label>
+      <input type="text" id="modalCctvIp" placeholder="192.168.1.64" style="width:100%;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:12px;margin-top:4px;">
+      <label style="display:block;font-size:11px;color:var(--muted);margin-top:8px;">MediaMTX bridge host</label>
+      <input type="text" id="modalCctvBridge" value="localhost:8888" style="width:100%;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:12px;margin-top:4px;">
+      <button class="qa-btn" style="margin-top:10px;width:100%;justify-content:center;" onclick="connectCctvToCamera('${id}')">Connect CCTV stream</button>
+      <div style="margin-top:10px;font-size:10.5px;color:var(--dim);line-height:1.5;">Assumes MediaMTX is running and relaying this camera's RTSP feed as HLS at http://[bridge]/${id.toLowerCase()}/index.m3u8</div>
+    </div>`;
   showModal(`Camera ${c.id}`, `
     <div class="factor-row"><span>Location</span><span class="mono">${c.location}</span></div>
-    <div class="factor-row"><span>Status</span>${c.online?'<span class="badge ok">Online</span>':'<span class="badge neutral">Offline</span>'}</div>
+    <div class="factor-row"><span>Status</span>${(c.online||live)?'<span class="badge ok">Online</span>':'<span class="badge neutral">Offline</span>'}</div>
     <div class="factor-row"><span>People detected</span><span class="mono">${c.people}</span></div>
     <div class="factor-row"><span>Detection</span><span class="mono">${c.detection==='none'?'None':c.detection}</span></div>
-    <div style="margin-top:14px;font-size:12px;color:var(--dim);">Simulated CCTV feed for hackathon demo purposes. No real video is captured or stored.</div>
+    ${connectUi}
+    <div style="margin-top:14px;font-size:12px;color:var(--dim);">${live ? 'Real video is processed live in your browser for detection only — nothing is uploaded or stored.' : 'Simulated CCTV feed until a real camera is connected here.'}</div>
   `);
 }
 
@@ -1040,6 +1064,181 @@ function showModal(title, bodyHtml){
     </div>`;
 }
 function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+/* =========================================================================
+   REAL CAMERA INTEGRATION (new)
+   Connects an actual webcam or CCTV (via a MediaMTX RTSP->HLS bridge) to a
+   camera slot, runs on-device object detection (coco-ssd), and feeds real
+   results into the same feed / risk / incident / twin-map pipeline that the
+   scripted simulation uses. Everything runs in-browser; nothing is uploaded.
+========================================================================= */
+const LIVE_SOURCES = {}; // camId -> {type, video, stream, hls, lastDetections, lastIncidentAt}
+let sentinelModel = null, sentinelModelPromise = null;
+function ensureSentinelModel(){
+  if(sentinelModel) return Promise.resolve(sentinelModel);
+  if(sentinelModelPromise) return sentinelModelPromise;
+  sentinelModelPromise = cocoSsd.load({base:'mobilenet_v2'}).then(m=>{ sentinelModel = m; return m; });
+  return sentinelModelPromise;
+}
+// Map raw coco-ssd classes onto this console's DETECTION_TYPES vocabulary.
+function mapDetectionType(cocoClass){
+  const dangerous = ['knife','scissors','baseball bat'];
+  const bags = ['backpack','handbag','suitcase'];
+  const vehicles = ['car','truck','bus','motorcycle','bicycle'];
+  if(cocoClass === 'person') return {type:'Person', severity:'low'};
+  if(dangerous.includes(cocoClass)) return {type:'Potentially Dangerous Object', severity:'high'};
+  if(bags.includes(cocoClass)) return {type:'Bag', severity:'medium'};
+  if(vehicles.includes(cocoClass)) return {type:'Vehicle', severity:'low'};
+  if(cocoClass === 'cell phone') return {type:'Restricted Object', severity:'medium'};
+  return {type:'Unknown Object', severity:'low'};
+}
+
+async function connectWebcamToCamera(camId){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    const video = document.createElement('video');
+    video.srcObject = stream; video.muted = true; video.playsInline = true;
+    await video.play();
+    finishConnect(camId, {type:'webcam', video, stream, hls:null});
+  }catch(err){
+    showToast('Camera unavailable or permission denied', true);
+  }
+}
+async function connectCctvToCamera(camId){
+  const ip = document.getElementById('modalCctvIp')?.value.trim();
+  const bridge = (document.getElementById('modalCctvBridge')?.value.trim() || 'localhost:8888');
+  if(!ip){ showToast('Enter the camera IP first', true); return; }
+  const hlsUrl = `http://${bridge}/${camId.toLowerCase()}/index.m3u8`;
+  const video = document.createElement('video');
+  video.muted = true; video.playsInline = true;
+  try{
+    let hlsInstance = null;
+    if(video.canPlayType('application/vnd.apple.mpegurl')){
+      video.src = hlsUrl;
+    } else if(window.Hls && Hls.isSupported()){
+      hlsInstance = new Hls();
+      hlsInstance.loadSource(hlsUrl);
+      hlsInstance.attachMedia(video);
+    } else {
+      showToast('HLS not supported in this browser', true); return;
+    }
+    await video.play();
+    finishConnect(camId, {type:'cctv', video, stream:null, hls:hlsInstance});
+  }catch(err){
+    showToast(`Could not reach stream at ${bridge} — confirm MediaMTX is running`, true);
+  }
+}
+function finishConnect(camId, source){
+  source.lastDetections = [];
+  source.lastIncidentAt = 0;
+  LIVE_SOURCES[camId] = source;
+  const c = CAMERAS.find(x=>x.id===camId);
+  if(c) c.online = true;
+  ensureSentinelModel();
+  closeModal();
+  renderCamGrid(); renderCameraTable(); renderTwinMap();
+  auditLog(`${currentUser.name} connected a real ${source.type} feed to ${camId}`);
+  showToast(`${camId} connected — real detection running`);
+  liveDrawLoop(camId);
+}
+function disconnectLiveCamera(camId){
+  const src = LIVE_SOURCES[camId];
+  if(!src) return;
+  if(src.stream) src.stream.getTracks().forEach(t=>t.stop());
+  if(src.hls) src.hls.destroy();
+  delete LIVE_SOURCES[camId];
+  const c = CAMERAS.find(x=>x.id===camId);
+  if(c){ c.detection = 'none'; }
+  auditLog(`${currentUser.name} disconnected the real feed from ${camId}`);
+  closeModal();
+  renderCamGrid(); renderCameraTable(); renderTwinMap();
+}
+
+const LIVE_INFER_INTERVAL_MS = 350;
+const LIVE_INCIDENT_COOLDOWN_MS = 8000;
+function liveDrawLoop(camId){
+  const src = LIVE_SOURCES[camId];
+  if(!src) return; // disconnected — stop the loop
+  const canvas = document.getElementById('livecanvas-'+camId);
+  if(canvas && src.video && src.video.readyState >= 2){
+    if(canvas.width !== canvas.clientWidth) canvas.width = canvas.clientWidth;
+    if(canvas.height !== canvas.clientHeight) canvas.height = canvas.clientHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(src.video, 0, 0, canvas.width, canvas.height);
+    const now = Date.now();
+    if(sentinelModel && (now - (src.lastInferenceAt||0) > LIVE_INFER_INTERVAL_MS)){
+      src.lastInferenceAt = now;
+      sentinelModel.detect(src.video).then(preds=>{
+        src.lastDetections = preds.filter(p=>p.score > 0.55);
+        processLiveDetections(camId, src);
+      }).catch(()=>{});
+    }
+    const sx = canvas.width / (src.video.videoWidth||canvas.width);
+    const sy = canvas.height / (src.video.videoHeight||canvas.height);
+    (src.lastDetections||[]).forEach(p=>{
+      const [x,y,w,h] = p.bbox;
+      const info = mapDetectionType(p.class);
+      const color = info.severity==='high' ? '#FF5D5D' : info.severity==='medium' ? '#F0A93E' : '#2DD4A8';
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.strokeRect(x*sx, y*sy, w*sx, h*sy);
+      const label = `${info.type} ${(p.score*100).toFixed(0)}%`;
+      ctx.font = '10px IBM Plex Mono, monospace';
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = color;
+      ctx.fillRect(x*sx, Math.max(0,y*sy-15), tw, 15);
+      ctx.fillStyle = '#04150F';
+      ctx.fillText(label, x*sx+4, Math.max(11,y*sy-4));
+    });
+  }
+  requestAnimationFrame(()=>liveDrawLoop(camId));
+}
+function processLiveDetections(camId, src){
+  const c = CAMERAS.find(x=>x.id===camId);
+  if(!c || !src.lastDetections.length) return;
+  const mapped = src.lastDetections.map(p=>({p, info:mapDetectionType(p.class)}));
+  c.people = mapped.filter(m=>m.p.class==='person').length;
+  const worst = mapped.slice().sort((a,b)=>{
+    const rank = s=> s==='high'?2:s==='medium'?1:0;
+    return rank(b.info.severity)-rank(a.info.severity);
+  })[0];
+  const now = Date.now();
+  if(worst.info.severity==='low'){
+    c.detection = 'none';
+    return;
+  }
+  c.detection = worst.info.type;
+  c.confidence = Math.round(worst.p.score*100);
+  if(now - src.lastIncidentAt < LIVE_INCIDENT_COOLDOWN_MS) return;
+  src.lastIncidentAt = now;
+  pushFeed(`${worst.info.type} detected — ${camId} — ${c.location} (${c.confidence}% confidence)`);
+  showToast(`${worst.info.type} detected at ${camId}`, worst.info.severity==='high');
+  const risk = worst.info.severity==='high' ? 82 : 52;
+  const level = worst.info.severity==='high' ? 'HIGH' : 'MEDIUM';
+  if(document.getElementById('riskScoreNum')){
+    animateRiskTo(risk, level, `Risk increased because a real ${worst.info.type.toLowerCase()} was detected live on ${camId} at ${c.location} with ${c.confidence}% model confidence.`);
+  }
+  const zone = ZONES.find(z=>z.name===c.location);
+  if(zone) zone.status = worst.info.severity==='high' ? 'alert' : 'attention';
+  renderTwinMap();
+  const newInc = {
+    id:'#'+(INCIDENT_SEQ++), severity: worst.info.severity==='high' ? 'high' : 'medium', location:c.location,
+    time:nowStamp().slice(0,5), cameras:[camId], detectionType: worst.info.type, risk,
+    status:'NEW', operator: currentUser.name,
+    timeline: [
+      {time:nowStamp(), text:`Real camera feed active on ${camId}`},
+      {time:nowStamp(), text:`${worst.info.type} detected — ${c.confidence}% confidence`},
+      {time:nowStamp(), text:`Risk score set to ${risk}`},
+      {time:nowStamp(), text:'Awaiting operator verification'},
+    ]
+  };
+  INCIDENTS.unshift(newInc);
+  ALERTS_ACTIVE++;
+  if(worst.info.severity==='high') CRITICAL_ACTIVE++;
+  updateTopStats();
+  renderIncidentTable();
+  renderCamGrid();
+  auditLog(`Real detection: ${worst.info.type} on ${camId} — incident ${newInc.id} created`);
+}
 
 /* ---------------- CHARTS (lightweight inline SVG, no deps) ---------------- */
 function barChart(svgId, data, colorClass){
