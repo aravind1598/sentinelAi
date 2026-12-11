@@ -34,14 +34,13 @@ Every finding is shown as a potential detection, never a confirmed threat. A hum
 ## Team Members
 | Name | Roll Number | Role |
 |------|-------------|------|
-| Harshini B M | 7376251CS209 | TeamLeader|
-| Aravindhan G | 7376252IT115 | Frontend development, UI
-design |
-| Rithikprathaap N J | 7376252IT115 | Al object detection |
-| Nitheesh S G | 737621CS332 | 
-CCTV and camera integration, testing|
+| Harshini B M | 7376251CS209 | Team Leader |
+| Aravindhan G | 7376252IT115 | Frontend development, UI design |
+| Rithikprathaap N J | 7376252IT115 | AI object detection |
+| Nitheesh S G | 737621CS332 | CCTV and camera integration, testing |
 | Naveen T V | 7376251CS312 | Backend and system integration |
 | Subha Sree P | 7376251EI153 | Documentation, research and testing |
+
 
 ## How to Run
 1. Clone the repository:
