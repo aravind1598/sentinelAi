@@ -72,12 +72,19 @@ a{color:inherit;}
 /* ============ LOGIN ============ */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);}
 .login-card{width:380px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:36px;}
+.login-card.shake{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:none;}20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}
 .login-card .brand{justify-content:center;margin-bottom:6px;font-size:16px;}
 .login-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px;}
 .field{margin-bottom:16px;}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.pin-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;color:var(--text);font-family:var(--mono);font-size:16px;letter-spacing:.4em;text-align:center;outline:none;}
+.pin-input:focus{border-color:var(--ok);}
+.pin-input.bad{border-color:var(--crit);}
+.login-error{display:none;margin-top:8px;font-size:11.5px;color:var(--crit);font-family:var(--mono);text-align:center;}
+.login-error.show{display:block;}
 .role-options{display:flex;flex-direction:column;gap:8px;}
-.role-opt{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;transition:border-color .15s;}
+.role-opt{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;transition:border-color .15s;cursor:pointer;}
 .role-opt:hover{border-color:var(--dim);}
 .role-opt.selected{border-color:var(--ok);background:var(--ok-dim);}
 .role-opt-name{font-weight:600;font-size:13.5px;}
@@ -92,7 +99,7 @@ a{color:inherit;}
 .sidebar-brand{padding:20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px;}
 .nav-list{flex:1;overflow-y:auto;padding:10px;}
 .nav-group-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:14px 12px 6px;font-weight:600;}
-.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--radius);color:var(--muted);font-size:13px;font-weight:500;margin-bottom:1px;position:relative;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--radius);color:var(--muted);font-size:13px;font-weight:500;margin-bottom:1px;position:relative;cursor:pointer;}
 .nav-item:hover{background:var(--panel-raised);color:var(--text);}
 .nav-item.active{background:var(--panel-raised);color:var(--text);}
 .nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--ok);border-radius:2px;}
@@ -103,13 +110,14 @@ a{color:inherit;}
 .user-meta{flex:1;min-width:0;}
 .user-name{font-size:12.5px;font-weight:600;}
 .user-role{font-size:10.5px;color:var(--dim);}
-.logout-btn{color:var(--dim);font-size:11px;}
+.logout-btn{color:var(--dim);font-size:11px;background:none;border:none;}
 .logout-btn:hover{color:var(--text);}
 
 .main-col{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
 .topbar{height:56px;flex-shrink:0;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:20px;background:var(--bg);}
 .topbar-title{font-size:15px;font-weight:600;}
-.topbar-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--ok);margin-left:auto;}
+.topbar-right{display:flex;align-items:center;gap:18px;margin-left:auto;}
+.topbar-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--ok);}
 .sim-btn{background:linear-gradient(180deg,#1D2733,var(--panel-raised));border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:var(--radius);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;}
 .sim-btn:hover{border-color:var(--ok);color:var(--ok);}
 .sim-btn.running{border-color:var(--crit);color:var(--crit);}
@@ -117,6 +125,92 @@ a{color:inherit;}
 .view{display:none;}
 .view.active{display:block;animation:fadein .25s ease;}
 @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* ============ NOTIFICATION BELL + CENTER ============ */
+.bell-btn{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);width:36px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.bell-btn:hover{border-color:var(--dim);color:var(--text);}
+.bell-btn svg{width:16px;height:16px;}
+.bell-btn.ring svg{animation:ring .8s ease;transform-origin:50% 10%;}
+@keyframes ring{0%,100%{transform:rotate(0);}15%{transform:rotate(14deg);}30%{transform:rotate(-12deg);}45%{transform:rotate(9deg);}60%{transform:rotate(-6deg);}}
+.bell-count{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--crit);color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.notif-panel{position:fixed;top:62px;right:18px;width:370px;max-width:92vw;max-height:70vh;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.55);z-index:150;display:none;flex-direction:column;overflow:hidden;}
+.notif-panel.open{display:flex;animation:toastIn .18s ease;}
+.notif-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);}
+.notif-head b{font-size:13px;}
+.notif-head button{background:none;border:none;color:var(--info);font-size:11.5px;}
+.notif-list{overflow-y:auto;}
+.notif-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border-soft);}
+.notif-item.unread{background:rgba(91,141,239,.06);}
+.notif-ico{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.notif-ico.signin{background:var(--ok-dim);color:var(--ok);}
+.notif-ico.signout{background:var(--panel-raised);color:var(--muted);}
+.notif-ico.warn{background:var(--warn-dim);color:var(--warn);}
+.notif-ico.crit{background:var(--crit-dim);color:var(--crit);}
+.notif-title{font-size:12.5px;font-weight:600;}
+.notif-text{font-size:12px;color:var(--muted);margin-top:1px;}
+.notif-time{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:3px;}
+.notif-empty{padding:34px 16px;text-align:center;color:var(--dim);font-size:12.5px;}
+
+/* ============ SIGN-IN NOTIFICATION CARD ============ */
+.signin-stack{position:fixed;top:18px;right:18px;z-index:300;display:flex;flex-direction:column;gap:10px;width:380px;max-width:94vw;}
+.signin-card{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--ok);border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.6);overflow:hidden;animation:slideIn .45s cubic-bezier(.2,.9,.3,1.1);}
+.signin-card.warn{border-left-color:var(--warn);}
+.signin-card.crit{border-left-color:var(--crit);}
+.signin-card.out{animation:slideOut .3s ease forwards;}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px) scale(.96);}to{opacity:1;transform:none;}}
+@keyframes slideOut{to{opacity:0;transform:translateX(60px);}}
+.signin-top{display:flex;gap:12px;padding:16px 16px 10px;align-items:flex-start;}
+.signin-avatar{width:38px;height:38px;border-radius:50%;background:var(--ok-dim);border:1px solid #1C4A3D;color:var(--ok);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.signin-card.warn .signin-avatar{background:var(--warn-dim);border-color:#5a4416;color:var(--warn);}
+.signin-card.crit .signin-avatar{background:var(--crit-dim);border-color:#5a2020;color:var(--crit);}
+.signin-title{font-size:13.5px;font-weight:700;}
+.signin-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.signin-x{margin-left:auto;background:none;border:none;color:var(--dim);font-size:18px;line-height:1;}
+.signin-x:hover{color:var(--text);}
+.signin-meta{margin:0 16px;border:1px solid var(--border-soft);border-radius:6px;background:var(--panel-raised);}
+.signin-meta div{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;font-size:11.5px;border-bottom:1px solid var(--border-soft);}
+.signin-meta div:last-child{border-bottom:none;}
+.signin-meta span:first-child{color:var(--dim);}
+.signin-meta span:last-child{font-family:var(--mono);color:var(--text);text-align:right;}
+.signin-warnline{margin:10px 16px 0;padding:8px 12px;border-radius:5px;background:var(--warn-dim);color:var(--warn);font-size:11.5px;}
+.signin-actions{display:flex;gap:8px;padding:12px 16px 14px;}
+.signin-actions button{flex:1;padding:8px 10px;border-radius:var(--radius);font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--text);}
+.signin-actions .me:hover{border-color:var(--ok);color:var(--ok);}
+.signin-actions .notme:hover{border-color:var(--crit);color:var(--crit);}
+.signin-timer{height:2px;background:var(--ok);transform-origin:left;animation:timer 14s linear forwards;}
+.signin-card.warn .signin-timer{background:var(--warn);}
+.signin-card.crit .signin-timer{background:var(--crit);}
+@keyframes timer{from{transform:scaleX(1);}to{transform:scaleX(0);}}
+
+/* ============ LIVE CAMERA DEMO + THREAT WARNING ============ */
+.demo-bar{background:linear-gradient(180deg,#14202B,var(--panel));border:1px solid var(--border);border-radius:6px;padding:16px 18px;margin-bottom:16px;}
+.demo-bar-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px;}
+.demo-bar-top b{font-size:13.5px;}
+.demo-bar-top span{font-size:11.5px;color:var(--muted);}
+.demo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.demo-actions label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:6px;}
+.demo-status{margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--dim);}
+.demo-status.on{color:var(--ok);}
+.threat-overlay{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(40,4,4,.82);backdrop-filter:blur(3px);animation:threatFlash 1s infinite;}
+.threat-overlay.medium{background:rgba(40,28,4,.82);animation:threatFlashW 1.2s infinite;}
+@keyframes threatFlash{0%,100%{box-shadow:inset 0 0 0 6px rgba(255,93,93,.95),inset 0 0 120px rgba(255,93,93,.35);}50%{box-shadow:inset 0 0 0 6px rgba(255,93,93,.25),inset 0 0 40px rgba(255,93,93,.1);}}
+@keyframes threatFlashW{0%,100%{box-shadow:inset 0 0 0 6px rgba(240,169,62,.95),inset 0 0 120px rgba(240,169,62,.3);}50%{box-shadow:inset 0 0 0 6px rgba(240,169,62,.25),inset 0 0 40px rgba(240,169,62,.1);}}
+.threat-card{width:520px;max-width:94vw;background:var(--panel);border:1px solid var(--crit);border-radius:10px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.7);}
+.threat-overlay.medium .threat-card{border-color:var(--warn);}
+.threat-head{background:var(--crit);color:#1a0000;padding:12px 18px;font-weight:700;letter-spacing:.06em;font-size:13px;display:flex;align-items:center;gap:10px;}
+.threat-overlay.medium .threat-head{background:var(--warn);color:#241700;}
+.threat-snap{width:100%;display:block;background:#04060a;max-height:300px;object-fit:cover;}
+.threat-body{padding:16px 18px;}
+.threat-title{font-size:19px;font-weight:700;margin-bottom:4px;}
+.threat-sub{font-size:12.5px;color:var(--muted);line-height:1.6;}
+.threat-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--dim);}
+.threat-actions{display:flex;gap:8px;padding:0 18px 18px;}
+.threat-actions button{flex:1;padding:11px;border-radius:var(--radius);font-weight:700;font-size:12.5px;border:1px solid var(--border);background:transparent;color:var(--text);}
+.threat-actions .ack{background:var(--text);color:var(--bg);border-color:var(--text);}
+.threat-actions .fp:hover{border-color:var(--warn);color:var(--warn);}
+
+.zone-drawing .cam-live-canvas{touch-action:none;cursor:crosshair;outline:2px dashed var(--crit);outline-offset:-2px;}
+.evidence-img{width:100%;border-radius:6px;margin-top:12px;border:1px solid var(--border);display:block;}
 
 /* ============ SHARED WIDGETS ============ */
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:18px;}
@@ -168,6 +262,7 @@ a{color:inherit;}
 
 .risk-gauge-wrap{display:flex;align-items:center;gap:24px;}
 .risk-num{font-family:var(--mono);font-size:52px;font-weight:700;line-height:1;}
+.risk-num.crit{color:var(--crit);}
 .risk-explain{font-size:13px;color:var(--muted);line-height:1.6;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-soft);}
 .factor-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12px;border-bottom:1px solid var(--border-soft);}
 .factor-row:last-child{border-bottom:none;}
@@ -210,7 +305,7 @@ th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05e
 td{padding:10px;border-bottom:1px solid var(--border-soft);}
 tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
 .filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
-.filter-chip{padding:6px 12px;border-radius:14px;border:1px solid var(--border);font-size:11.5px;color:var(--muted);}
+.filter-chip{padding:6px 12px;border-radius:14px;border:1px solid var(--border);font-size:11.5px;color:var(--muted);cursor:pointer;}
 .filter-chip.active{border-color:var(--ok);color:var(--ok);background:var(--ok-dim);}
 
 .chart-svg{width:100%;height:180px;}
@@ -219,7 +314,7 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
 
 .modal-overlay{position:fixed;inset:0;background:rgba(5,7,10,.7);display:flex;align-items:center;justify-content:center;z-index:100;}
 .modal{width:640px;max-width:92vw;max-height:86vh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:26px;}
-.modal-close{float:right;color:var(--dim);font-size:20px;line-height:1;}
+.modal-close{float:right;color:var(--dim);font-size:20px;line-height:1;cursor:pointer;}
 .toast-stack{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;}
 .toast{background:var(--panel-raised);border:1px solid var(--border);border-left:3px solid var(--ok);border-radius:4px;padding:10px 16px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:toastIn .2s ease;min-width:240px;}
 .toast.crit{border-left-color:var(--crit);}
@@ -237,6 +332,60 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
   .sidebar{width:60px;}
   .nav-item span.label,.nav-group-label,.sidebar-brand span,.user-meta{display:none;}
   .sim-banner{left:60px;}
+  .hero-title{font-size:38px;}
+}
+
+/* ============ MOBILE ============ */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#app-shell{height:100vh;height:100dvh;}
+#landing,#login{min-height:100vh;min-height:100dvh;}
+.cam-card.live{grid-column:1/-1;}
+@media (max-width:900px){
+  .sidebar{width:54px;}
+  .sidebar-user{flex-direction:column;padding:10px 6px;gap:6px;}
+  .nav-list{padding:8px 4px;}
+  .nav-item{justify-content:center;padding:12px 0;}
+  .nav-badge{position:absolute;top:2px;right:2px;margin:0;font-size:9px;padding:0 4px;}
+  .logout-btn{font-size:16px;}
+  .sim-banner{left:54px;}
+}
+@media (max-width:640px){
+  body{font-size:13.5px;}
+  .topbar{height:auto;min-height:52px;padding:8px 10px;flex-wrap:wrap;gap:8px;}
+  .topbar-title{font-size:13.5px;flex:1 1 100%;}
+  .topbar-right{margin-left:0;width:100%;gap:8px;flex-wrap:wrap;}
+  .topbar-right .sim-btn{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:11.5px;}
+  .topbar-status{display:none;}
+  .view-scroll{padding:12px;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+  .stat-value{font-size:20px;}
+  .panel{padding:14px;}
+  .landing-nav{padding:18px 16px;}
+  .landing-hero{padding:48px 18px 30px;}
+  .hero-title{font-size:32px;}
+  .hero-sub{font-size:15px;}
+  .flow-strip{padding:0 12px 50px;}
+  .flow-node{padding:0 8px;}
+  .flow-arrow{display:none;}
+  .compare-section{padding:10px 16px 60px;}
+  .compare-grid{grid-template-columns:1fr;}
+  .login-card{width:92vw;padding:24px;}
+  .signin-stack{left:10px;right:10px;top:10px;width:auto;}
+  .notif-panel{left:10px;right:10px;width:auto;top:60px;}
+  .toast-stack{left:10px;right:10px;bottom:10px;}
+  .toast{min-width:0;}
+  .modal{padding:18px;}
+  .threat-card{max-height:92vh;max-height:92dvh;overflow-y:auto;}
+  .threat-actions{flex-direction:column;}
+  .demo-actions .qa-btn{flex:1 1 45%;padding:11px 8px;}
+  .demo-actions label{flex:1 1 100%;margin-left:0;}
+  .cam-grid{grid-template-columns:1fr;}
+  .risk-num{font-size:40px;}
+  .risk-gauge-wrap{gap:14px;}
+  .factor-row span[style*="width:180px"]{width:110px !important;}
+  .signin-actions button{padding:12px 8px;}
+  .sim-banner{font-size:10px;padding:5px 10px;}
+  input[type=text],input[type=password]{font-size:16px !important;}
 }
 </style>
 </head>
@@ -299,6 +448,7 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
         <div class="compare-step"><span class="step-dot"></span>Explainable risk intelligence</div>
         <div class="compare-step"><span class="step-dot"></span>Human-in-the-loop verification</div>
         <div class="compare-step"><span class="step-dot"></span>Reconstructed incident replay</div>
+        <div class="compare-step"><span class="step-dot"></span>Sign-in alerts &amp; session security</div>
       </div>
     </div>
   </div>
@@ -308,7 +458,7 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
 
 <!-- ============================================================ LOGIN ============================================================ -->
 <div id="login" class="hidden">
-  <div class="login-card">
+  <div class="login-card" id="loginCard">
     <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z" stroke="#2DD4A8" stroke-width="1.6"/></svg></span>SENTINEL AI</div>
     <div class="login-sub">Restricted access — demo credentials only</div>
     <div class="field">
@@ -328,8 +478,13 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
         </div>
       </div>
     </div>
+    <div class="field">
+      <label>Access PIN</label>
+      <input type="password" inputmode="numeric" maxlength="4" class="pin-input" id="loginPin" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="login-error" id="loginError"></div>
+    </div>
     <button class="btn btn-primary login-btn" onclick="doLogin()">Enter command center</button>
-    <div class="demo-note">Fictional demo identities. No real authentication, personal data, or facility is represented.</div>
+    <div class="demo-note">Demo PIN: <b class="mono" style="color:var(--muted)">1234</b> · Wrong PIN attempts are logged and reported in the sign-in notification.<br>Fictional demo identities. No real authentication, personal data, or facility is represented.</div>
   </div>
 </div>
 
@@ -349,8 +504,15 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
   <div class="main-col">
     <div class="topbar">
       <div class="topbar-title" id="viewTitle">Overview Dashboard</div>
-      <button class="sim-btn" id="simBtn" onclick="toggleSimulation()">▶ Run live security simulation</button>
-      <div class="topbar-status"><span class="pulse-dot"></span>OPERATIONAL</div>
+      <div class="topbar-right">
+        <button class="sim-btn" id="simBtn" onclick="toggleSimulation()">▶ Run live security simulation</button>
+        <button class="sim-btn" onclick="startDemoCamera()" title="Use laptop or phone camera">📷 Demo camera</button>
+        <button class="bell-btn" id="bellBtn" onclick="toggleNotifPanel()" title="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 004 0"/></svg>
+          <span class="bell-count hidden" id="bellCount">0</span>
+        </button>
+        <div class="topbar-status"><span class="pulse-dot"></span>OPERATIONAL</div>
+      </div>
     </div>
     <div class="view-scroll" id="viewScroll">
       <!-- views injected by JS -->
@@ -358,6 +520,13 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
   </div>
 </div>
 
+<!-- Notification center -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-head"><b>Notifications</b><button onclick="clearNotifs()">Clear all</button></div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<div class="signin-stack" id="signinStack"></div>
 <div class="toast-stack" id="toastStack"></div>
 <div id="modalRoot"></div>
 
@@ -369,9 +538,11 @@ tr.clickable:hover{background:var(--panel-raised);cursor:pointer;}
    SENTINEL AI — client-side prototype
    Mock services (structured to map 1:1 onto a future real backend):
      DetectionService, RiskEngine, CorrelationEngine, IncidentService,
-     AlertService, AuditService, SimulationService
+     AlertService, AuditService, SimulationService, SessionService
    All data is simulated. No real cameras, people, or facilities.
 ========================================================================= */
+
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
 
 const NAV = [
   {group:'Monitor', items:[
@@ -481,26 +652,237 @@ function seedFeed(){
 }
 seedFeed();
 
-/* ---------------- APP STATE / ROUTING ---------------- */
-let currentUser = {name:'J. Alvarez', role:'Security Operator', initials:'JA'};
-let currentView = 'dashboard';
-let simRunning = false;
+/* =========================================================================
+   SESSION SERVICE + SIGN-IN NOTIFICATIONS (new)
+   - PIN check (demo PIN 1234), failed attempts counted and reported
+   - On successful sign-in: animated in-app card, system notification
+     (Browser Notification API), chime, bell-center entry, audit entry
+   - "Not me" revokes the session immediately
+   - Sign-in history persisted to localStorage (last 15)
+========================================================================= */
+const DEMO_PIN = '1234';
+const MAX_FAILS = 3;
+const LOCK_SECONDS = 15;
+let failedAttempts = 0;
+let lockedUntil = 0;
+let currentSession = null;
+let SIGNIN_HISTORY = loadHistory();
 
-function goLogin(runDemo){
-  document.getElementById('landing').classList.add('hidden');
-  document.getElementById('login').classList.remove('hidden');
-  if(runDemo){ window.__autoDemo = true; }
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem('sentinel_signins')||'[]'); }catch(e){ return []; }
 }
+function saveHistory(){
+  try{ localStorage.setItem('sentinel_signins', JSON.stringify(SIGNIN_HISTORY.slice(0,15))); }catch(e){}
+}
+function parseDevice(){
+  const ua = navigator.userAgent;
+  let browser = 'Unknown browser';
+  if(/Edg\//.test(ua)) browser='Edge'; else if(/OPR\//.test(ua)) browser='Opera';
+  else if(/Firefox\//.test(ua)) browser='Firefox'; else if(/Chrome\//.test(ua)) browser='Chrome';
+  else if(/Safari\//.test(ua)) browser='Safari';
+  let os = 'Unknown OS';
+  if(/Windows/.test(ua)) os='Windows'; else if(/Android/.test(ua)) os='Android';
+  else if(/iPhone|iPad|iOS/.test(ua)) os='iOS'; else if(/Mac OS X/.test(ua)) os='macOS';
+  else if(/Linux/.test(ua)) os='Linux';
+  return `${browser} on ${os}`;
+}
+function fakeIp(){ return `103.${40+Math.floor(Math.random()*20)}.${Math.floor(Math.random()*250)}.${Math.floor(Math.random()*250)}`; }
+function sessionId(){ return 'SES-'+Math.random().toString(36).slice(2,8).toUpperCase(); }
+function fullStamp(d){ d=d||new Date(); return d.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+
+/* ---- shared audio/speech context (unlocked by first tap — required on iOS/Android) ---- */
+let AC_CTX = null, speechUnlocked = false;
+function getAC(){
+  try{
+    const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    if(!AC_CTX) AC_CTX = new AC();
+    if(AC_CTX.state==='suspended') AC_CTX.resume();
+    return AC_CTX;
+  }catch(e){ return null; }
+}
+function unlockSpeech(){
+  if(speechUnlocked || !window.speechSynthesis) return;
+  try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); speechUnlocked = true; }catch(e){}
+}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ getAC(); unlockSpeech(); }, {passive:true}));
+let WAKE = null;
+async function keepAwake(on){
+  try{
+    if(on && navigator.wakeLock){ WAKE = await navigator.wakeLock.request('screen'); }
+    else if(WAKE){ await WAKE.release(); WAKE = null; }
+  }catch(e){}
+}
+
+/* ---- chime + system notification ---- */
+function chime(freqs){
+  try{
+    const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ac = getAC(); if(!ac) return;
+    (freqs||[880,1175]).forEach((f,i)=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+      const s=ac.currentTime+i*.14;
+      g.gain.setValueAtTime(.0001,s);
+      g.gain.exponentialRampToValueAtTime(.12,s+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,s+.28);
+      o.start(s); o.stop(s+.32);
+    });
+  }catch(e){}
+}
+function sysNotify(title, body){
+  try{
+    if('Notification' in window && Notification.permission==='granted'){
+      new Notification(title,{body, tag:'sentinel-signin'});
+    }
+  }catch(e){}
+}
+function requestNotifyPermission(){
+  try{
+    if('Notification' in window && Notification.permission==='default'){
+      const r = Notification.requestPermission(); if(r && r.catch) r.catch(()=>{});
+    }
+  }catch(e){}
+}
+
+/* ---- notification center ---- */
+let NOTIFS = [];
+const NOTIF_ICONS = {signin:'→', signout:'←', warn:'!', crit:'⚠'};
+function addNotif(kind, title, text){
+  NOTIFS.unshift({kind, title, text, t:nowStamp(), read:false});
+  NOTIFS = NOTIFS.slice(0,40);
+  renderNotifs();
+  const b = document.getElementById('bellBtn');
+  if(b){ b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
+}
+function renderNotifs(){
+  const unread = NOTIFS.filter(n=>!n.read).length;
+  const cnt = document.getElementById('bellCount');
+  if(cnt){ cnt.textContent = unread>9?'9+':unread; cnt.classList.toggle('hidden', unread===0); }
+  const list = document.getElementById('notifList');
+  if(!list) return;
+  list.innerHTML = NOTIFS.length ? NOTIFS.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}">
+      <div class="notif-ico ${n.kind}">${NOTIF_ICONS[n.kind]||'•'}</div>
+      <div><div class="notif-title">${n.title}</div><div class="notif-text">${n.text}</div><div class="notif-time">${n.t}</div></div>
+    </div>`).join('') : '<div class="notif-empty">No notifications yet.</div>';
+}
+function toggleNotifPanel(){
+  const p = document.getElementById('notifPanel');
+  const open = p.classList.toggle('open');
+  if(open){ NOTIFS.forEach(n=>n.read=true); renderNotifs(); }
+}
+function clearNotifs(){ NOTIFS=[]; renderNotifs(); }
+document.addEventListener('click', e=>{
+  const p = document.getElementById('notifPanel');
+  if(p && p.classList.contains('open') && !p.contains(e.target) && !e.target.closest('#bellBtn')) p.classList.remove('open');
+});
+
+/* ---- sign-in card ---- */
+function showSigninCard(sess, failedBefore){
+  const level = failedBefore>=2 ? 'crit' : failedBefore>0 ? 'warn' : '';
+  const stack = document.getElementById('signinStack');
+  const card = document.createElement('div');
+  card.className = 'signin-card '+level;
+  card.innerHTML = `
+    <div class="signin-top">
+      <div class="signin-avatar">${sess.initials}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="signin-title">${failedBefore>0?'Sign-in with warnings':'New sign-in detected'}</div>
+        <div class="signin-sub">${sess.name} · ${sess.role}</div>
+      </div>
+      <button class="signin-x" aria-label="Dismiss">&times;</button>
+    </div>
+    <div class="signin-meta">
+      <div><span>Time</span><span>${sess.timeLabel}</span></div>
+      <div><span>Device</span><span>${sess.device}</span></div>
+      <div><span>IP (simulated)</span><span>${sess.ip}</span></div>
+      <div><span>Timezone</span><span>${sess.tz}</span></div>
+      <div><span>Session</span><span>${sess.id}</span></div>
+    </div>
+    ${failedBefore>0?`<div class="signin-warnline">${failedBefore} failed PIN attempt${failedBefore>1?'s':''} before this sign-in.</div>`:''}
+    ${sess.role==='Administrator'?`<div class="signin-warnline" style="background:var(--panel-raised);color:var(--muted);">Privileged role — all admin actions are audit-logged.</div>`:''}
+    <div class="signin-actions">
+      <button class="me">This was me</button>
+      <button class="notme">Not me — revoke</button>
+    </div>
+    <div class="signin-timer"></div>`;
+  stack.appendChild(card);
+  const dismiss = ()=>{ if(!card.isConnected) return; card.classList.add('out'); setTimeout(()=>card.remove(), 300); };
+  card.querySelector('.signin-x').onclick = dismiss;
+  card.querySelector('.me').onclick = ()=>{
+    sess.confirmed = true;
+    auditLog(`${sess.name} confirmed sign-in ${sess.id} as legitimate`);
+    addNotif('signin','Sign-in confirmed',`${sess.name} confirmed session ${sess.id}.`);
+    dismiss();
+  };
+  card.querySelector('.notme').onclick = ()=>{ dismiss(); revokeSession(sess, true); };
+  setTimeout(dismiss, 14500);
+}
+function revokeSession(sess, flagged){
+  auditLog(`SECURITY: session ${sess.id} (${sess.name}) revoked — reported as not recognised`);
+  addNotif('crit','Session revoked',`${sess.id} was reported as not recognised and signed out.`);
+  const h = SIGNIN_HISTORY.find(x=>x.id===sess.id);
+  if(h){ h.status = 'REVOKED'; saveHistory(); }
+  doLogout(true);
+  showToast('Session revoked — sign-in reported as suspicious', true);
+}
+
 function selectRole(el){
   document.querySelectorAll('.role-opt').forEach(o=>o.classList.remove('selected'));
   el.classList.add('selected');
 }
+function goLogin(runDemo){
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+  if(runDemo){ window.__autoDemo = true; const p=document.getElementById('loginPin'); if(p) p.value=DEMO_PIN; }
+  setTimeout(()=>{ const p=document.getElementById('loginPin'); if(p) p.focus(); }, 50);
+}
+function loginError(msg){
+  const e = document.getElementById('loginError'), p = document.getElementById('loginPin'), c = document.getElementById('loginCard');
+  e.textContent = msg; e.classList.add('show'); p.classList.add('bad');
+  c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+}
 function doLogin(){
+  const now = Date.now();
+  if(now < lockedUntil){
+    loginError(`Locked — try again in ${Math.ceil((lockedUntil-now)/1000)}s`); return;
+  }
   const sel = document.querySelector('.role-opt.selected');
   const role = sel.dataset.role;
   const name = sel.querySelector('.role-opt-name').textContent;
+  const pinEl = document.getElementById('loginPin');
+  const pin = pinEl.value.trim();
+  requestNotifyPermission(); // must be triggered from a user gesture
+
+  if(pin !== DEMO_PIN){
+    failedAttempts++;
+    SIGNIN_HISTORY.unshift({id:sessionId(), name, role, device:parseDevice(), ip:fakeIp(), time:fullStamp(), status:'FAILED'});
+    saveHistory();
+    pinEl.value='';
+    if(failedAttempts >= MAX_FAILS){
+      lockedUntil = Date.now() + LOCK_SECONDS*1000;
+      loginError(`Too many attempts — locked for ${LOCK_SECONDS}s`);
+    } else {
+      loginError(`Incorrect PIN — ${MAX_FAILS-failedAttempts} attempt${MAX_FAILS-failedAttempts>1?'s':''} left`);
+    }
+    return;
+  }
+
+  const failedBefore = failedAttempts;
+  failedAttempts = 0; lockedUntil = 0;
+  pinEl.value=''; pinEl.classList.remove('bad'); document.getElementById('loginError').classList.remove('show');
+
   const initials = name.split(' ').map(p=>p.replace('.','')).join('').slice(0,2).toUpperCase();
   currentUser = {name, role, initials};
+  currentSession = {
+    id: sessionId(), name, role, initials,
+    device: parseDevice(), ip: fakeIp(),
+    tz: (Intl.DateTimeFormat().resolvedOptions().timeZone||'Local'),
+    timeLabel: fullStamp(), confirmed:false
+  };
+  SIGNIN_HISTORY.unshift({id:currentSession.id, name, role, device:currentSession.device, ip:currentSession.ip, time:currentSession.timeLabel, status: failedBefore>0?'SUCCESS (after failures)':'SUCCESS'});
+  saveHistory();
+
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app-shell').classList.add('active');
   document.getElementById('userAvatar').textContent = initials;
@@ -509,13 +891,41 @@ function doLogin(){
   buildNav();
   renderAll();
   navigate('dashboard');
-  auditLog(`${name} signed in as ${role}`);
-  if(window.__autoDemo){ setTimeout(()=>toggleSimulation(), 700); window.__autoDemo=false; }
+  auditLog(`${name} signed in as ${role} from ${currentSession.device} (${currentSession.id})`);
+  if(failedBefore>0) auditLog(`WARNING: ${failedBefore} failed PIN attempt(s) preceded sign-in ${currentSession.id}`);
+
+  // --- the sign-in notification ---
+  const s = currentSession;
+  setTimeout(()=>{
+    showSigninCard(s, failedBefore);
+    chime(failedBefore>0 ? [660,520] : [880,1175]);
+    sysNotify('Sentinel AI — new sign-in', `${s.name} (${s.role}) · ${s.device} · ${s.timeLabel}`);
+    addNotif(failedBefore>0?'warn':'signin', failedBefore>0?'Sign-in with warnings':'New sign-in',
+      `${s.name} (${s.role}) from ${s.device}${failedBefore>0?` · ${failedBefore} failed attempt(s) before`:''}`);
+    renderSessionHistory();
+  }, 600);
+
+  if(window.__autoDemo){ setTimeout(()=>toggleSimulation(), 1400); window.__autoDemo=false; }
 }
-function doLogout(){
+function doLogout(silent){
+  if(simRunning) stopSimulation();
+  if(currentSession && !silent){
+    auditLog(`${currentSession.name} signed out (${currentSession.id})`);
+    const h = SIGNIN_HISTORY.find(x=>x.id===currentSession.id);
+    if(h){ h.status='SIGNED OUT'; saveHistory(); }
+  }
+  currentSession = null;
+  document.getElementById('notifPanel').classList.remove('open');
   document.getElementById('app-shell').classList.remove('active');
   document.getElementById('login').classList.remove('hidden');
+  document.getElementById('signinStack').innerHTML='';
+  const p = document.getElementById('loginPin'); if(p){ p.value=''; p.focus(); }
 }
+
+/* ---------------- APP STATE / ROUTING ---------------- */
+let currentUser = {name:'J. Alvarez', role:'Security Operator', initials:'JA'};
+let currentView = 'dashboard';
+let simRunning = false;
 
 function buildNav(){
   const el = document.getElementById('navList');
@@ -560,6 +970,10 @@ function renderAll(){
   renderIncidentTable();
   renderCharts();
   attachIncidentRowClicks();
+  renderSessionHistory();
+  renderNotifs();
+  const al = document.getElementById('auditLogList');
+  if(al) al.innerHTML = AUDIT.slice(0,20).map(a=>`<div class="feed-item"><div class="feed-time mono">${a.t}</div><div class="feed-text">${a.text}</div></div>`).join('');
 }
 
 function viewDashboard(){
@@ -586,6 +1000,7 @@ function viewDashboard(){
         <div class="factor-row"><span>Restricted zones</span><span class="mono">8</span></div>
         <div class="factor-row"><span>Privacy mode</span><span class="badge ok">Enabled</span></div>
         <div class="factor-row"><span>Face recognition</span><span class="badge neutral">Disabled</span></div>
+        <div class="factor-row"><span>Sign-in alerts</span><span class="badge ok">Enabled</span></div>
         <div class="factor-row"><span>Data retention</span><span class="mono">30 days</span></div>
       </div>
     </div>
@@ -594,6 +1009,20 @@ function viewDashboard(){
 
 function viewLive(){
   return `<div class="view" id="view-live">
+    <div class="demo-bar">
+      <div class="demo-bar-top"><b>Live camera demo</b><span>Uses your laptop or phone camera. Video is processed in this browser only — nothing is uploaded.</span></div>
+      <div class="demo-actions">
+        <button class="qa-btn verify" onclick="startDemoCamera('user')">💻 Laptop / front cam</button>
+        <button class="qa-btn verify" onclick="startDemoCamera('environment')">📱 Phone back cam</button>
+        <button class="qa-btn" onclick="switchDemoCamera()">⇄ Switch camera</button>
+        <button class="qa-btn dismiss" onclick="stopDemoCamera()">■ Stop</button>
+        <button class="qa-btn escalate" onclick="toggleZoneDraw()">▭ Draw restricted zone</button>
+        <button class="qa-btn" onclick="clearZone()">✕ Clear zone</button>
+        <label><input type="checkbox" ${DEMO.voice?'checked':''} onchange="DEMO.voice=this.checked"> Voice alert</label>
+        <label><input type="checkbox" id="demoPersonToggle" ${DEMO.personAlert?'checked':''} onchange="DEMO.personAlert=this.checked"> Treat any person as intruder</label>
+      </div>
+      <div class="demo-status ${DEMO.camId&&LIVE_SOURCES[DEMO.camId]?'on':''}" id="demoStatus">${demoStatusText()}</div>
+    </div>
     <div class="filter-bar">
       <div class="filter-chip active">All cameras</div>
       <div class="filter-chip">Alerting</div>
@@ -780,13 +1209,48 @@ function viewPrivacy(){
       <div class="panel"><div class="stat-label">Data retention</div><div class="mono" style="margin-top:8px;font-size:18px;">30 days</div></div>
       <div class="panel"><div class="stat-label">Role-based access</div><div style="margin-top:8px"><span class="badge ok">Enabled</span></div></div>
       <div class="panel"><div class="stat-label">Audit logging</div><div style="margin-top:8px"><span class="badge ok">Enabled</span></div></div>
-      <div class="panel"><div class="stat-label">Identity lookups</div><div class="mono" style="margin-top:8px;font-size:18px;">0 today</div></div>
+      <div class="panel"><div class="stat-label">Sign-in alerts</div><div style="margin-top:8px"><span class="badge ok">Enabled</span> <span class="badge neutral" id="sysNotifState">${notifPermLabel()}</span></div></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-head"><div class="panel-title">Sign-in history &amp; sessions</div><button class="qa-btn" onclick="enableSysNotifs()">Enable system notifications</button></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Session</th><th>Operator</th><th>Role</th><th>Device</th><th>IP (sim.)</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody id="signinHistoryBody"></tbody>
+        </table>
+      </div>
     </div>
     <div class="panel">
       <div class="panel-head"><div class="panel-title">Audit log</div></div>
       <div id="auditLogList"></div>
     </div>
   </div>`;
+}
+function notifPermLabel(){
+  try{ return 'Notification' in window ? 'Browser: '+Notification.permission : 'Browser: unsupported'; }catch(e){ return 'Browser: n/a'; }
+}
+function enableSysNotifs(){
+  try{
+    if(!('Notification' in window)){ showToast('This browser does not support system notifications', true); return; }
+    Notification.requestPermission().then(p=>{
+      const el=document.getElementById('sysNotifState'); if(el) el.textContent=notifPermLabel();
+      if(p==='granted'){ sysNotify('Sentinel AI','System notifications enabled.'); showToast('System notifications enabled'); }
+      else showToast('Permission '+p, true);
+    });
+  }catch(e){}
+}
+function histBadge(s){
+  if(s==='SUCCESS'||s==='SIGNED OUT') return `<span class="badge ok">${s}</span>`;
+  if(s==='FAILED'||s==='REVOKED') return `<span class="badge crit">${s}</span>`;
+  return `<span class="badge warn">${s}</span>`;
+}
+function renderSessionHistory(){
+  const el = document.getElementById('signinHistoryBody');
+  if(!el) return;
+  el.innerHTML = SIGNIN_HISTORY.slice(0,10).map(h=>{
+    const cur = currentSession && h.id===currentSession.id;
+    return `<tr><td class="mono">${h.id}${cur?' <span class="badge info">current</span>':''}</td><td>${h.name}</td><td>${h.role}</td><td>${h.device}</td><td class="mono">${h.ip}</td><td class="mono">${h.time}</td><td>${histBadge(cur?'SUCCESS':h.status)}</td></tr>`;
+  }).join('') || `<tr><td colspan="7"><div class="empty-state">No sign-ins recorded yet.</div></td></tr>`;
 }
 
 /* ---------------- FEED / CAM GRID / TWIN RENDER ---------------- */
@@ -803,14 +1267,14 @@ function pushFeed(text){
 function renderCamGrid(){
   const el = document.getElementById('camGrid');
   if(!el) return;
-  el.innerHTML = CAMERAS.map(c=>{
+  el.innerHTML = CAMERAS.slice().sort((a,b)=>(LIVE_SOURCES[b.id]?1:0)-(LIVE_SOURCES[a.id]?1:0)).map(c=>{
     const live = LIVE_SOURCES[c.id];
     if(!c.online && !live){
       return `<div class="cam-card" onclick="openCameraModal('${c.id}')"><div class="cam-feed"><div class="cam-offline-x">◼ OFFLINE — click to connect a real feed</div></div>
         <div class="cam-info"><div class="cam-info-top"><span class="cam-id">${c.id}</span><span class="badge neutral">Offline</span></div><div class="cam-loc">${c.location}</div></div></div>`;
     }
-    const alerting = c.detection==='Potentially Dangerous Object';
-    return `<div class="cam-card ${alerting?'alert':''}" onclick="openCameraModal('${c.id}')">
+    const alerting = isAlerting(c);
+    return `<div class="cam-card ${alerting?'alert':''} ${live?'live':''}" onclick="openCameraModal('${c.id}')">
       <div class="cam-feed">
         ${live ? `<canvas class="cam-live-canvas" id="livecanvas-${c.id}"></canvas><span class="badge crit" style="position:absolute;top:8px;left:8px;z-index:2;">● LIVE</span>` : `
         <div class="cam-feed-noise"></div><div class="scan"></div>
@@ -866,10 +1330,9 @@ function renderTwinMap(){
   CAMERAS.forEach(c=>{
     const z = ZONES.find(zz=>zz.id===c.zone);
     if(!z) return;
-    const cx = z.x + 20 + Math.random()*(z.w-40);
-    const cy = z.y + 30 + Math.random()*(z.h-40);
-    const alerting = c.detection==='Potentially Dangerous Object';
-    html += `<circle class="cam-dot ${!c.online?'':alerting?'alerting':'active'}" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="3.5"></circle>`;
+    if(c._cx===undefined){ c._cx = z.x + 20 + Math.random()*(z.w-40); c._cy = z.y + 30 + Math.random()*(z.h-40); }
+    const alerting = isAlerting(c);
+    html += `<circle class="cam-dot ${!c.online?'':alerting?'alerting':'active'}" cx="${c._cx.toFixed(0)}" cy="${c._cy.toFixed(0)}" r="3.5"></circle>`;
   });
   svg.innerHTML = html;
 }
@@ -933,11 +1396,13 @@ function openIncidentModal(id){
     <div class="factor-row"><span>Risk score</span><span class="mono">${inc.risk}</span></div>
     <div class="factor-row"><span>Status</span>${statusBadge(inc.status)}</div>
     <div class="factor-row"><span>Assigned operator</span><span class="mono">${inc.operator}</span></div>
+    ${inc.evidence?`<img class="evidence-img" src="${inc.evidence}" alt="Evidence snapshot">`:''}
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="qa-btn verify" onclick="setIncidentStatus('${inc.id}','VERIFIED')">Verify</button>
       <button class="qa-btn" onclick="setIncidentStatus('${inc.id}','ACKNOWLEDGED')">Acknowledge</button>
       <button class="qa-btn" onclick="setIncidentStatus('${inc.id}','RESOLVED')">Resolve</button>
       <button class="qa-btn dismiss" onclick="markFalsePositive('${inc.id}')">Dismiss — false positive</button>
+      <button class="qa-btn" onclick="downloadReport('${inc.id}')">⬇ Download report</button>
     </div>
   `);
 }
@@ -972,7 +1437,7 @@ function renderCameraTable(){
       <td>${c.online?'<span class="badge ok">Online</span>':'<span class="badge neutral">Offline</span>'}</td>
       <td class="mono">${c.online?nowStamp():'—'}</td>
       <td class="mono">${c.detection==='none'?'—':c.detection}</td>
-      <td>${c.detection==='Potentially Dangerous Object'?'<span class="badge crit">High</span>':'<span class="badge ok">Low</span>'}</td>
+      <td>${isAlerting(c)?'<span class="badge crit">High</span>':'<span class="badge ok">Low</span>'}</td>
       <td><button class="qa-btn" onclick="toggleCamera('${c.id}')">${c.online?'Disable':'Enable'}</button></td>
     </tr>`).join('');
 }
@@ -1053,6 +1518,7 @@ function showToast(text, crit){
   t.textContent = text;
   stack.appendChild(t);
   setTimeout(()=>t.remove(), 4200);
+  if(crit && currentSession) addNotif('crit','Security alert', text);
 }
 function showModal(title, bodyHtml){
   document.getElementById('modalRoot').innerHTML = `
@@ -1066,7 +1532,7 @@ function showModal(title, bodyHtml){
 function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
 
 /* =========================================================================
-   REAL CAMERA INTEGRATION (new)
+   REAL CAMERA INTEGRATION
    Connects an actual webcam or CCTV (via a MediaMTX RTSP->HLS bridge) to a
    camera slot, runs on-device object detection (coco-ssd), and feeds real
    results into the same feed / risk / incident / twin-map pipeline that the
@@ -1077,15 +1543,24 @@ let sentinelModel = null, sentinelModelPromise = null;
 function ensureSentinelModel(){
   if(sentinelModel) return Promise.resolve(sentinelModel);
   if(sentinelModelPromise) return sentinelModelPromise;
-  sentinelModelPromise = cocoSsd.load({base:'mobilenet_v2'}).then(m=>{ sentinelModel = m; return m; });
+  showToast('Loading AI model… first time takes a few seconds');
+  sentinelModelPromise = cocoSsd.load({base: IS_MOBILE ? 'lite_mobilenet_v2' : 'mobilenet_v2'}).then(m=>{
+    sentinelModel = m; showToast('AI model ready — detection running'); return m;
+  }).catch(err=>{ sentinelModelPromise = null; showToast('AI model failed to load — check internet', true); throw err; });
   return sentinelModelPromise;
 }
 // Map raw coco-ssd classes onto this console's DETECTION_TYPES vocabulary.
-function mapDetectionType(cocoClass){
+function mapDetectionType(cocoClass, p){
   const dangerous = ['knife','scissors','baseball bat'];
   const bags = ['backpack','handbag','suitcase'];
   const vehicles = ['car','truck','bus','motorcycle','bicycle'];
-  if(cocoClass === 'person') return {type:'Person', severity:'low'};
+  if(cocoClass === 'person'){
+    if(DEMO.zone){
+      if(p && p.inZone) return p.zoneDwell>=LOITER_SEC ? {type:'Loitering in Restricted Zone', severity:'high'} : {type:'Zone Intrusion', severity:'high'};
+      return {type:'Person', severity:'low'};
+    }
+    return DEMO.personAlert ? {type:'Unauthorized Person', severity:'high'} : {type:'Person', severity:'low'};
+  }
   if(dangerous.includes(cocoClass)) return {type:'Potentially Dangerous Object', severity:'high'};
   if(bags.includes(cocoClass)) return {type:'Bag', severity:'medium'};
   if(vehicles.includes(cocoClass)) return {type:'Vehicle', severity:'low'};
@@ -1093,15 +1568,38 @@ function mapDetectionType(cocoClass){
   return {type:'Unknown Object', severity:'low'};
 }
 
-async function connectWebcamToCamera(camId){
+async function connectWebcamToCamera(camId, facing){
   try{
-    const stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showToast('Camera needs HTTPS or localhost — open this page via GitHub Pages or a local server', true); return;
+    }
+    const constraints = facing ? {video:{facingMode:{ideal:facing}}, audio:false} : {video:true, audio:false};
+    let stream;
+    try{
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+    }catch(e1){
+      // requested camera (e.g. rear) not available — fall back to any camera
+      if(facing && (e1.name==='OverconstrainedError' || e1.name==='NotFoundError')){
+        stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+        showToast('Requested camera not found — using default camera');
+      } else throw e1;
+    }
     const video = document.createElement('video');
+    video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline','');
+    video.setAttribute('muted',''); video.setAttribute('autoplay','');
     video.srcObject = stream; video.muted = true; video.playsInline = true;
     await video.play();
     finishConnect(camId, {type:'webcam', video, stream, hls:null});
   }catch(err){
-    showToast('Camera unavailable or permission denied', true);
+    const n = (err && err.name) || '';
+    const inApp = /wv|; wv\)|FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent) || (window.self!==window.top);
+    let msg = 'Camera unavailable';
+    if(n==='NotAllowedError' || n==='SecurityError') msg = inApp || location.protocol==='file:'
+      ? 'Camera blocked here (preview / file). Open the hosted https:// link in Safari or Chrome'
+      : 'Camera permission denied — allow camera for this site in browser settings';
+    else if(n==='NotFoundError' || n==='OverconstrainedError') msg = 'No matching camera found — try the other camera button';
+    else if(n==='NotReadableError') msg = 'Camera is in use by another app — close it and retry';
+    showToast(msg, true);
   }
 }
 async function connectCctvToCamera(camId){
@@ -1134,7 +1632,7 @@ function finishConnect(camId, source){
   LIVE_SOURCES[camId] = source;
   const c = CAMERAS.find(x=>x.id===camId);
   if(c) c.online = true;
-  ensureSentinelModel();
+  ensureSentinelModel(); keepAwake(true);
   closeModal();
   renderCamGrid(); renderCameraTable(); renderTwinMap();
   auditLog(`${currentUser.name} connected a real ${source.type} feed to ${camId}`);
@@ -1145,17 +1643,18 @@ function disconnectLiveCamera(camId){
   const src = LIVE_SOURCES[camId];
   if(!src) return;
   if(src.stream) src.stream.getTracks().forEach(t=>t.stop());
+  if(Object.keys(LIVE_SOURCES).length<=1) keepAwake(false);
   if(src.hls) src.hls.destroy();
   delete LIVE_SOURCES[camId];
   const c = CAMERAS.find(x=>x.id===camId);
-  if(c){ c.detection = 'none'; }
+  if(c){ c.detection = 'none'; c.alertHigh = false; }
   auditLog(`${currentUser.name} disconnected the real feed from ${camId}`);
   closeModal();
   renderCamGrid(); renderCameraTable(); renderTwinMap();
 }
 
-const LIVE_INFER_INTERVAL_MS = 350;
-const LIVE_INCIDENT_COOLDOWN_MS = 8000;
+const LIVE_INFER_INTERVAL_MS = IS_MOBILE ? 600 : 350;
+const LIVE_INCIDENT_COOLDOWN_MS = 15000;
 function liveDrawLoop(camId){
   const src = LIVE_SOURCES[camId];
   if(!src) return; // disconnected — stop the loop
@@ -1175,13 +1674,14 @@ function liveDrawLoop(camId){
     }
     const sx = canvas.width / (src.video.videoWidth||canvas.width);
     const sy = canvas.height / (src.video.videoHeight||canvas.height);
+    drawZoneOverlay(ctx, canvas);
     (src.lastDetections||[]).forEach(p=>{
       const [x,y,w,h] = p.bbox;
-      const info = mapDetectionType(p.class);
+      const info = mapDetectionType(p.class, p);
       const color = info.severity==='high' ? '#FF5D5D' : info.severity==='medium' ? '#F0A93E' : '#2DD4A8';
       ctx.strokeStyle = color; ctx.lineWidth = 2;
       ctx.strokeRect(x*sx, y*sy, w*sx, h*sy);
-      const label = `${info.type} ${(p.score*100).toFixed(0)}%`;
+      const label = `${info.type}${p.trackId?' #'+p.trackId:''} ${(p.score*100).toFixed(0)}%${p.zoneDwell>0?' · '+p.zoneDwell.toFixed(0)+'s':''}`;
       ctx.font = '10px IBM Plex Mono, monospace';
       const tw = ctx.measureText(label).width + 8;
       ctx.fillStyle = color;
@@ -1194,8 +1694,10 @@ function liveDrawLoop(camId){
 }
 function processLiveDetections(camId, src){
   const c = CAMERAS.find(x=>x.id===camId);
-  if(!c || !src.lastDetections.length) return;
-  const mapped = src.lastDetections.map(p=>({p, info:mapDetectionType(p.class)}));
+  if(!c) return;
+  trackPeople(src);
+  if(!src.lastDetections.length){ c.detection='none'; c.alertHigh=false; c.people=0; return; }
+  const mapped = src.lastDetections.map(p=>({p, info:mapDetectionType(p.class, p)}));
   c.people = mapped.filter(m=>m.p.class==='person').length;
   const worst = mapped.slice().sort((a,b)=>{
     const rank = s=> s==='high'?2:s==='medium'?1:0;
@@ -1203,11 +1705,14 @@ function processLiveDetections(camId, src){
   })[0];
   const now = Date.now();
   if(worst.info.severity==='low'){
-    c.detection = 'none';
+    c.detection = 'none'; c.alertHigh = false;
     return;
   }
   c.detection = worst.info.type;
+  c.alertHigh = worst.info.severity==='high';
   c.confidence = Math.round(worst.p.score*100);
+  if(now < DEMO.muteUntil) return;
+  if(document.getElementById('threatOverlay')) return;
   if(now - src.lastIncidentAt < LIVE_INCIDENT_COOLDOWN_MS) return;
   src.lastIncidentAt = now;
   pushFeed(`${worst.info.type} detected — ${camId} — ${c.location} (${c.confidence}% confidence)`);
@@ -1238,6 +1743,248 @@ function processLiveDetections(camId, src){
   renderIncidentTable();
   renderCamGrid();
   auditLog(`Real detection: ${worst.info.type} on ${camId} — incident ${newInc.id} created`);
+  showThreatWarning(camId, worst.info, c.confidence, newInc, src);
+}
+
+/* =========================================================================
+   LIVE CAMERA DEMO (laptop / phone) + FULL-SCREEN THREAT WARNING
+========================================================================= */
+const DEMO = {personAlert:true, facing:'user', camId:null, muteUntil:0, zone:null, dragRect:null, drawing:false, voice:true};
+const LOITER_SEC = 5;
+function isAlerting(c){ return c.detection==='Potentially Dangerous Object' || !!c.alertHigh; }
+/* ---- Restricted zone: draw on the live feed ---- */
+function zoneContains(cx, cy){
+  const z = DEMO.zone;
+  return !!z && cx>=z.x && cx<=z.x+z.w && cy>=z.y && cy<=z.y+z.h;
+}
+function drawZoneOverlay(ctx, canvas){
+  const z = DEMO.dragRect || DEMO.zone;
+  if(!z) return;
+  const W = canvas.width, H = canvas.height;
+  ctx.save();
+  ctx.setLineDash([6,4]); ctx.lineWidth = 2;
+  ctx.strokeStyle = '#FF5D5D'; ctx.fillStyle = 'rgba(255,93,93,.12)';
+  ctx.fillRect(z.x*W, z.y*H, z.w*W, z.h*H);
+  ctx.strokeRect(z.x*W, z.y*H, z.w*W, z.h*H);
+  ctx.setLineDash([]);
+  ctx.font = '10px IBM Plex Mono, monospace'; ctx.fillStyle = '#FF5D5D';
+  ctx.fillText('RESTRICTED ZONE', z.x*W+6, z.y*H+14);
+  ctx.restore();
+}
+function toggleZoneDraw(){
+  if(!(DEMO.camId && LIVE_SOURCES[DEMO.camId])){ showToast('Start the camera first', true); return; }
+  DEMO.drawing = !DEMO.drawing;
+  updateDemoBar();
+  showToast(DEMO.drawing ? 'Drag on the live video to draw the restricted zone' : 'Zone drawing cancelled');
+}
+function clearZone(){
+  DEMO.zone = null; DEMO.dragRect = null; DEMO.drawing = false;
+  updateDemoBar();
+  showToast('Restricted zone cleared');
+}
+(function setupZoneDrawing(){
+  let start = null, cv = null;
+  const norm = e=>{
+    const r = cv.getBoundingClientRect();
+    return {x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)), y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};
+  };
+  document.addEventListener('pointerdown', e=>{
+    if(!DEMO.drawing) return;
+    const t = e.target.closest && e.target.closest('.cam-live-canvas');
+    if(!t) return;
+    cv = t; start = norm(e); e.preventDefault();
+    try{ t.setPointerCapture(e.pointerId); }catch(_){}
+  }, true);
+  document.addEventListener('pointermove', e=>{
+    if(!start) return;
+    const p = norm(e);
+    DEMO.dragRect = {x:Math.min(start.x,p.x), y:Math.min(start.y,p.y), w:Math.abs(p.x-start.x), h:Math.abs(p.y-start.y)};
+  }, true);
+  document.addEventListener('pointerup', ()=>{
+    if(!start) return;
+    const r = DEMO.dragRect; start = null; DEMO.dragRect = null;
+    if(r && r.w>.05 && r.h>.05){
+      DEMO.zone = r;
+      auditLog(`${currentUser.name} defined a restricted zone on ${DEMO.camId}`);
+      showToast('Restricted zone set — only people inside it trigger alerts');
+    }
+    setTimeout(()=>{ DEMO.drawing = false; updateDemoBar(); }, 50);
+  }, true);
+  document.addEventListener('click', e=>{
+    if(DEMO.drawing && e.target.closest && e.target.closest('.cam-live-canvas')){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
+
+/* ---- Simple centroid tracker: stable person IDs + dwell time ---- */
+function trackPeople(src){
+  const v = src.video; if(!v) return;
+  const vw = v.videoWidth||1, vh = v.videoHeight||1, now = Date.now();
+  src.tracks = (src.tracks||[]).filter(t=>now-t.last<2000);
+  (src.lastDetections||[]).forEach(p=>{
+    if(p.class!=='person') return;
+    const [x,y,w,h] = p.bbox;
+    const cx = (x+w/2)/vw, cy = (y+h)/vh; // foot point
+    let best = null, bd = 0.2;
+    src.tracks.forEach(t=>{
+      if(t._used) return;
+      const d = Math.hypot(t.cx-cx, t.cy-cy);
+      if(d<bd){ bd=d; best=t; }
+    });
+    if(!best){
+      src.nextTrackId = (src.nextTrackId||0)+1;
+      best = {id:src.nextTrackId, first:now, zoneSince:null, cx, cy, last:now};
+      src.tracks.push(best);
+    }
+    best._used = true; best.cx = cx; best.cy = cy; best.last = now;
+    const inZ = zoneContains(cx, cy);
+    if(inZ){ if(!best.zoneSince) best.zoneSince = now; } else best.zoneSince = null;
+    p.trackId = best.id; p.inZone = inZ;
+    p.dwell = (now-best.first)/1000;
+    p.zoneDwell = best.zoneSince ? (now-best.zoneSince)/1000 : 0;
+  });
+  src.tracks.forEach(t=>t._used=false);
+}
+
+/* ---- Voice alert ---- */
+function speak(text){
+  try{
+    if(!DEMO.voice || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1; u.pitch = 1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---- Incident evidence report (open the file, then Print → Save as PDF) ---- */
+function downloadReport(id){
+  const inc = INCIDENTS.find(i=>i.id===id); if(!inc) return;
+  const tl = (inc.timeline||defaultTimeline(inc)).map(t=>`<li><b>${t.time}</b> — ${t.text}</li>`).join('');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Incident ${inc.id}</title></head>
+<body style="font-family:Arial,sans-serif;max-width:720px;margin:30px auto;color:#111;line-height:1.5">
+<h1 style="margin-bottom:0">Sentinel AI — Incident Report</h1>
+<p style="color:#666;margin-top:4px">Generated ${new Date().toLocaleString('en-IN')} by ${currentUser.name} (${currentUser.role})</p>
+<hr>
+<table style="width:100%;font-size:14px;border-collapse:collapse">
+<tr><td><b>Incident</b></td><td>${inc.id}</td></tr>
+<tr><td><b>Severity</b></td><td>${inc.severity}</td></tr>
+<tr><td><b>Location</b></td><td>${inc.location}</td></tr>
+<tr><td><b>Cameras</b></td><td>${inc.cameras.join(', ')}</td></tr>
+<tr><td><b>Detection</b></td><td>${inc.detectionType}</td></tr>
+<tr><td><b>Risk score</b></td><td>${inc.risk}</td></tr>
+<tr><td><b>Status</b></td><td>${inc.status}</td></tr>
+<tr><td><b>Operator</b></td><td>${inc.operator}</td></tr>
+</table>
+${inc.evidence?`<h3>Evidence snapshot</h3><img src="${inc.evidence}" style="width:100%;border:1px solid #ccc">`:''}
+<h3>Timeline</h3><ul>${tl}</ul>
+<p style="font-size:12px;color:#666;border-top:1px solid #ccc;padding-top:10px">This is an AI-generated potential detection and requires human verification. No automatic action was taken.</p>
+</body></html>`;
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Sentinel-Incident-${inc.id.replace('#','')}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  auditLog(`${currentUser.name} exported report for ${inc.id}`);
+  showToast(`Report for ${inc.id} downloaded`);
+}
+
+function pickDemoCam(){ return CAMERAS.find(c=>c.location==='Security Checkpoint') || CAMERAS.find(c=>c.online); }
+function demoStatusText(){
+  if(DEMO.camId && LIVE_SOURCES[DEMO.camId]){
+    return `● LIVE on ${DEMO.camId} · ${DEMO.facing==='environment'?'back / rear camera':'laptop / front camera'} · detecting`
+      + (DEMO.zone ? ' · restricted zone ON (alerts only inside it)' : ' · no zone (any person alerts)')
+      + (DEMO.drawing ? ' · DRAW MODE: drag on the video' : '');
+  }
+  return 'Camera not started — tap a button above';
+}
+function updateDemoBar(){
+  const el = document.getElementById('demoStatus');
+  if(!el) return;
+  document.body.classList.toggle('zone-drawing', !!DEMO.drawing);
+  el.textContent = demoStatusText();
+  el.classList.toggle('on', !!(DEMO.camId && LIVE_SOURCES[DEMO.camId]));
+}
+async function startDemoCamera(facing){
+  if(!currentSession){ showToast('Sign in first', true); return; }
+  if(DEMO.camId && LIVE_SOURCES[DEMO.camId]) disconnectLiveCamera(DEMO.camId);
+  if(facing) DEMO.facing = facing;
+  const cam = pickDemoCam();
+  DEMO.camId = cam.id;
+  navigate('live');
+  await connectWebcamToCamera(cam.id, DEMO.facing);
+  if(!LIVE_SOURCES[cam.id]) DEMO.camId = null;
+  else setTimeout(()=>{ const cv = document.getElementById('livecanvas-'+cam.id); if(cv && cv.scrollIntoView) cv.scrollIntoView({behavior:'smooth', block:'center'}); }, 300);
+  updateDemoBar();
+}
+function stopDemoCamera(){
+  if(DEMO.camId && LIVE_SOURCES[DEMO.camId]) disconnectLiveCamera(DEMO.camId);
+  DEMO.camId = null;
+  const o = document.getElementById('threatOverlay'); if(o) o.remove();
+  updateDemoBar();
+}
+function switchDemoCamera(){
+  startDemoCamera(DEMO.facing==='user' ? 'environment' : 'user');
+}
+
+function siren(sec){
+  try{
+    const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ac = getAC(); if(!ac) return; const o = ac.createOscillator(), g = ac.createGain();
+    o.type='sawtooth'; o.connect(g); g.connect(ac.destination); g.gain.value=.07;
+    const t = ac.currentTime;
+    for(let i=0;i<sec*2;i++) o.frequency.setValueAtTime(i%2?620:960, t+i*.5);
+    o.start(t); o.stop(t+sec);
+  }catch(e){}
+}
+function snapshotFrom(src){
+  try{
+    const v = src.video; if(!v || !v.videoWidth) return '';
+    const cv = document.createElement('canvas');
+    cv.width = 640; cv.height = Math.round(640*v.videoHeight/v.videoWidth);
+    cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+    return cv.toDataURL('image/jpeg',.7);
+  }catch(e){ return ''; }
+}
+function showThreatWarning(camId, info, conf, inc, src){
+  if(document.getElementById('threatOverlay')) return;
+  const high = info.severity==='high';
+  const snap = snapshotFrom(src);
+  inc.evidence = snap;
+  const c = CAMERAS.find(x=>x.id===camId);
+  const o = document.createElement('div');
+  o.id = 'threatOverlay';
+  o.className = 'threat-overlay '+(high?'':'medium');
+  o.innerHTML = `
+    <div class="threat-card">
+      <div class="threat-head"><span>⚠</span>${high?'SECURITY WARNING — HUMAN VERIFICATION REQUIRED':'ATTENTION — POSSIBLE RESTRICTED ITEM'}</div>
+      ${snap?`<img class="threat-snap" src="${snap}" alt="Detection snapshot">`:''}
+      <div class="threat-body">
+        <div class="threat-title">${info.type} detected</div>
+        <div class="threat-sub">Potential detection by on-device AI at ${c?c.location:'facility'} (${camId}), ${conf}% model confidence. This is not a confirmed identification — an operator must verify before any action.</div>
+        <div class="threat-meta"><span>${inc.id}</span><span>${nowStamp()}</span><span>Risk ${inc.risk}</span></div>
+      </div>
+      <div class="threat-actions">
+        <button class="ack">Acknowledge &amp; verify</button>
+        <button class="fp">False positive</button>
+      </div>
+    </div>`;
+  document.body.appendChild(o);
+  if(high){ siren(3); } else { chime([700,700,700]); }
+  try{ if(navigator.vibrate) navigator.vibrate(high ? [300,150,300,150,600] : [200]); }catch(e){}
+  setTimeout(()=>speak(`Warning. ${info.type} detected at ${c?c.location:'the facility'}. Verification required.`), high?3000:600);
+  sysNotify('Sentinel AI — '+(high?'SECURITY WARNING':'Attention'), `${info.type} · ${camId} · ${conf}% — verification required`);
+  addNotif(high?'crit':'warn', `${info.type} detected`, `${camId} · ${conf}% confidence · ${inc.id}`);
+  o.querySelector('.ack').onclick = ()=>{
+    inc.status = 'VERIFIED'; DEMO.muteUntil = Date.now()+12000;
+    auditLog(`${currentUser.name} acknowledged live warning ${inc.id}`);
+    o.remove(); renderIncidentTable(); showToast(`${inc.id} acknowledged`);
+  };
+  o.querySelector('.fp').onclick = ()=>{
+    inc.status = 'FALSE POSITIVE'; ANALYTICS.falsePositives++; DEMO.muteUntil = Date.now()+12000;
+    ALERTS_ACTIVE = Math.max(0,ALERTS_ACTIVE-1); if(high) CRITICAL_ACTIVE = Math.max(0,CRITICAL_ACTIVE-1);
+    auditLog(`${currentUser.name} marked live warning ${inc.id} as false positive`);
+    o.remove(); updateTopStats(); renderIncidentTable(); showToast(`${inc.id} marked false positive`);
+  };
 }
 
 /* ---------------- CHARTS (lightweight inline SVG, no deps) ---------------- */
@@ -1317,8 +2064,10 @@ function runSimulationSequence(){
     document.getElementById('detCamera').textContent=checkpointCam.id;
     document.getElementById('detTimestamp').textContent=nowStamp();
     renderCamGrid(); renderTwinMap();
-    pushFeed(`Potentially dangerous object detected — ${checkpointCam.id}`, );
+    pushFeed(`Potentially dangerous object detected — ${checkpointCam.id}`);
     showToast('Potential detection — human verification required', true);
+    chime([740,740]);
+    sysNotify('Sentinel AI — potential detection', `Potentially dangerous object · ${checkpointCam.id} · verification required`);
   });
 
   at(6200, ()=>{
